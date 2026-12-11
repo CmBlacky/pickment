@@ -323,13 +323,6 @@ async function intro() {
    each color block.
    ========================================================================== */
 function blankFace() { const f = document.createElement('div'); f.className = 'face old blank'; return f; }
-function decoyFace() {
-  const hex = randomHex(), f = document.createElement('div');
-  f.className = 'face old decoy';
-  f.style.setProperty('--bg', hex); f.style.setProperty('--ink', bestInk(hex));
-  f.innerHTML = `<div class="col-name">${escapeXml(nameOf(hex))}</div>`;
-  return f;
-}
 function freezeFace(col) {
   const f = col._face, c = f.cloneNode(true);
   c.classList.remove('enter', 'enter-rev'); c.classList.add('old');
@@ -347,40 +340,29 @@ async function spin(moving, change, opts = {}) {
   const olds = order.map(col => opts.fromBlank ? blankFace() : freezeFace(col));
   change();
   const horizontal = isCompact();
-  const base = opts.base ?? 0.55, stagger = opts.stagger ?? 0.11, decoys = opts.decoys ?? 3;
+  const base = opts.base ?? 0.62, stagger = opts.stagger ?? 0.055;
   let longest = 0;
   order.forEach((col, k) => {
-    const n = decoys + (order.length > 1 ? k : 0);
+    /* One clean push: the new color slides in and shoves the old one out */
     const strip = document.createElement('div');
     strip.className = 'strip' + (horizontal ? ' x' : '');
-    const faces = [decoyFace(), freezeFace(col)];
-    for (let j = 0; j < n; j++) faces.push(decoyFace());
-    faces.push(olds[k]);
-    strip.append(...faces);
-    const total = faces.length, u = 100 / total;
-    strip.style.setProperty(horizontal ? 'width' : 'height', total * 100 + '%');
-    const pos = i => `${(-i * u).toFixed(4)}%`;
-    strip.style.setProperty('--from', pos(total - 1));
-    strip.style.setProperty('--antic', pos(total - 1 + 0.05));
-    strip.style.setProperty('--over', pos(1 - 0.09));
-    strip.style.setProperty('--back', pos(1 + 0.025));
-    strip.style.setProperty('--to', pos(1));
-    const dur = base + k * stagger + n * 0.035 + (opts.delay ?? 0);
-    longest = Math.max(longest, dur);
-    strip.style.animationDuration = dur + 's';
+    strip.append(freezeFace(col), olds[k]);
+    strip.style.setProperty(horizontal ? 'width' : 'height', '200%');
+    const delay = k * stagger;
+    longest = Math.max(longest, delay + base);
+    strip.style.animationDuration = base + 's';
+    strip.style.animationDelay = delay + 's';
     col.classList.remove('pre');
     col._face.style.visibility = 'hidden';
     col.classList.add('spinning');
     col.appendChild(strip);
-    setTimeout(() => land(col, k, order.length), dur * 0.8 * 1000);
-    setTimeout(() => { strip.remove(); col._face.style.visibility = ''; col.classList.remove('spinning'); }, dur * 1000 + 20);
+    setTimeout(() => land(col, k, order.length), (delay + base * 0.62) * 1000);
+    setTimeout(() => { strip.remove(); col._face.style.visibility = ''; col.classList.remove('spinning'); }, (delay + base) * 1000 + 20);
   });
   await wait(longest * 1000 + 40);
 }
 /* The moment a reel locks in place: a flash, a tiny haptic tap and (if on) a note */
 function land(col, k, count) {
-  col.classList.remove('landed'); void col.offsetWidth; col.classList.add('landed');
-  setTimeout(() => col.classList.remove('landed'), 600);
   if (isTouch() && 'vibrate' in navigator && navigator.userActivation?.hasBeenActive) { try { navigator.vibrate(8); } catch (e) {} }
   playNote(count > 1 ? k : 3, k === count - 1 && count > 1);
 }
@@ -494,7 +476,7 @@ async function rerollOne(i) {
   if (state.locked[i]) { nope(cols[i]); return; }
   busyCols.add(i); dismissHint();
   const next = state.colors.slice(); next[i] = pickContrasting(i, state.colors);
-  await spin([cols[i]], () => commit(next), { decoys: 4, base: 0.6 });
+  await spin([cols[i]], () => commit(next), { base: 0.66 });
   busyCols.delete(i);
   haptic('reroll');
   track('reroll_color');
@@ -1011,7 +993,7 @@ async function boot() {
   pushHistory();
   paintAll(false);
   persist();
-  await spin(all, () => {}, { fromBlank: true, base: 0.7, stagger: 0.12, decoys: 4 });
+  await spin(all, () => {}, { fromBlank: true, base: 0.8, stagger: 0.07 });
   ready = true;
   document.body.classList.add('ready');
   showHint();

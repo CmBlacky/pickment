@@ -175,34 +175,14 @@ body.drawer-open #palette{right:var(--drawer-w)}
 /* Slot reels */
 .strip{
   position:absolute;left:0;top:0;width:100%;z-index:2;display:flex;flex-direction:column;pointer-events:none;
-  will-change:transform;animation-name:reelSpin;animation-fill-mode:both;animation-timing-function:linear
+  will-change:transform;animation-name:reelSpin;animation-fill-mode:both;animation-timing-function:cubic-bezier(.83,0,.17,1)
 }
 .strip.x{flex-direction:row;height:100%;top:0;left:0;animation-name:reelSpinX}
 .strip > .face{position:relative!important;inset:auto!important;flex:1 1 0;min-height:0!important;min-width:0;width:auto;height:auto}
 .face.blank{background:#0d0d0e}
-.face.decoy{filter:blur(1.5px) saturate(1.15)}
-@keyframes reelSpin{
-  0%{transform:translateY(var(--from));animation-timing-function:cubic-bezier(.4,0,.6,1)}
-  7%{transform:translateY(var(--antic));animation-timing-function:cubic-bezier(.5,0,.15,1)}
-  80%{transform:translateY(var(--over));animation-timing-function:cubic-bezier(.4,0,.4,1)}
-  91%{transform:translateY(var(--back));animation-timing-function:cubic-bezier(.3,0,.3,1)}
-  100%{transform:translateY(var(--to))}
-}
-@keyframes reelSpinX{
-  0%{transform:translateX(var(--from));animation-timing-function:cubic-bezier(.4,0,.6,1)}
-  7%{transform:translateX(var(--antic));animation-timing-function:cubic-bezier(.5,0,.15,1)}
-  80%{transform:translateX(var(--over));animation-timing-function:cubic-bezier(.4,0,.4,1)}
-  91%{transform:translateX(var(--back));animation-timing-function:cubic-bezier(.3,0,.3,1)}
-  100%{transform:translateX(var(--to))}
-}
+@keyframes reelSpin{from{transform:translateY(-50%)}to{transform:translateY(0)}}
+@keyframes reelSpinX{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 .col.spinning .col-actions,.col.spinning .lock-badge{opacity:0!important;pointer-events:none!important;transition:none}
-/* Flash when a reel locks in */
-.col.landed::before{
-  content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
-  background:linear-gradient(180deg,transparent 0%,rgba(255,255,255,.38) 45%,rgba(255,255,255,.38) 55%,transparent 100%);
-  background-size:100% 260%;animation:sheen .55s ease-out forwards
-}
-@keyframes sheen{0%{background-position:0 100%;opacity:1}100%{background-position:0 -60%;opacity:0}}
 
 /* Keyboard selection: a small marker at the top, the column widens like on hover */
 .col:focus-visible{outline:none}
