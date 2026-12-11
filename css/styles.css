@@ -506,3 +506,39 @@ body.drawer-open .drawer{transform:none;visibility:visible;transition:transform 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
 }
+
+/* ==========================================================================
+   Paper & emboss finish (optional, Settings)
+   ========================================================================== */
+body.paper .face{
+  box-shadow:inset 1px 0 0 rgba(255,255,255,.16),inset -1px 0 0 rgba(0,0,0,.14),inset -14px 0 22px -18px rgba(0,0,0,.35);
+}
+body.paper .face::after{
+  content:"";position:absolute;inset:0;z-index:5;pointer-events:none;
+  background-image:
+    radial-gradient(120% 80% at 18% 8%,rgba(255,255,255,.22),transparent 60%),
+    radial-gradient(140% 100% at 50% 50%,transparent 55%,rgba(0,0,0,.14) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.03' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size:100% 100%,100% 100%,420px 420px,220px 220px;
+  mix-blend-mode:soft-light;opacity:.6
+}
+/* Raised type, lit from the top left. The name is rotated 180deg on desktop, so offsets are flipped there. */
+body.paper .col-name{
+  color:color-mix(in oklab,var(--ink) 90%,var(--bg));
+  text-shadow:
+    .75px 1px 0 rgba(255,255,255,.34),
+    -.75px -1px .5px rgba(0,0,0,.22),
+    -2px -3px 5px rgba(0,0,0,.12);
+}
+body.paper .col-info{
+  text-shadow:-.5px -.5px 0 rgba(255,255,255,.3),.75px .75px 0 rgba(0,0,0,.25);
+}
+@media (max-width:768px){
+  body.paper .col-name{
+    text-shadow:
+      -.75px -1px 0 rgba(255,255,255,.34),
+      .75px 1px .5px rgba(0,0,0,.22),
+      2px 3px 5px rgba(0,0,0,.12);
+  }
+}

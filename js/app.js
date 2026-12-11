@@ -370,6 +370,11 @@ function land(col, k, count) {
 /* Optional sound effects (off by default): a rising note per reel, a chord at the end */
 let audioCtx = null;
 const soundOn = () => store.get('pk_sound', false);
+/* Optional paper finish: grain, fibres and embossed type (purely visual) */
+function applyPaper(on) {
+  document.body.classList.toggle('paper', on);
+  const sw = $('#paperSwitch'); if (sw) sw.setAttribute('aria-checked', on);
+}
 function playNote(step, last) {
   if (!soundOn()) return;
   try {
@@ -816,6 +821,7 @@ const ACTIONS = {
   roll, undo: () => travel(-1), redo: () => travel(1), share,
   'toggle-export': toggleExportMenu, 'open-drawer': () => (document.body.classList.contains('drawer-open') ? closeDrawer() : openDrawer()),
   'close-drawer': closeDrawer, 'toggle-dark': () => setDark(!state.dark),
+  'toggle-paper': () => { const on = !document.body.classList.contains('paper'); store.set('pk_paper', on); applyPaper(on); },
   'toggle-sound': () => { const on = !soundOn(); store.set('pk_sound', on); $('#soundSwitch').setAttribute('aria-checked', on); if (on) playNote(4, true); },
   import: () => $('#fileInput').click(), 'dismiss-hint': dismissHint,
   'editor-apply': () => closeEditor(true), 'editor-cancel': () => closeEditor(false)
@@ -984,6 +990,7 @@ async function boot() {
   const savedFont = store.get('pk_font', null);
   setFont(fromURL.font || (FONTS.includes(savedFont) ? savedFont : FONTS[0]), false);
   $('#soundSwitch').setAttribute('aria-checked', soundOn());
+  applyPaper(store.get('pk_paper', false));
   const darkPref = store.get('darkModeEnabled', null);
   setDark(darkPref === null ? (fromURL.dark || matchMedia('(prefers-color-scheme: dark)').matches) : !!darkPref, false);
 
