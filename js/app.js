@@ -317,6 +317,98 @@ async function intro() {
 }
 
 /* ==========================================================================
+   Slot-machine spin: each column becomes a reel that whizzes through a few
+   colors, then the reels stop one after another, left to right, with a
+   little overshoot and a flash. Text never moves on its own: it is part of
+   each color block.
+   ========================================================================== */
+function blankFace() { const f = document.createElement('div'); f.className = 'face old blank'; return f; }
+function decoyFace() {
+  const hex = randomHex(), f = document.createElement('div');
+  f.className = 'face old decoy';
+  f.style.setProperty('--bg', hex); f.style.setProperty('--ink', bestInk(hex));
+  f.innerHTML = `<div class="col-name">${escapeXml(nameOf(hex))}</div>`;
+  return f;
+}
+function freezeFace(col) {
+  const f = col._face, c = f.cloneNode(true);
+  c.classList.remove('enter', 'enter-rev'); c.classList.add('old');
+  c.style.animationDelay = ''; c.style.visibility = '';
+  const cs = getComputedStyle(col);
+  c.style.setProperty('--bg', cs.getPropertyValue('--bg'));
+  c.style.setProperty('--ink', cs.getPropertyValue('--ink'));
+  if (col === gradientCol) c.style.background = f.style.background;
+  c.setAttribute('aria-hidden', 'true');
+  return c;
+}
+async function spin(moving, change, opts = {}) {
+  if (!animated() || !moving.length) { change(); allCols().forEach(c => c.classList.remove('pre')); return; }
+  const order = allCols().filter(c => moving.includes(c));
+  const olds = order.map(col => opts.fromBlank ? blankFace() : freezeFace(col));
+  change();
+  const horizontal = isCompact();
+  const base = opts.base ?? 0.55, stagger = opts.stagger ?? 0.11, decoys = opts.decoys ?? 3;
+  let longest = 0;
+  order.forEach((col, k) => {
+    const n = decoys + (order.length > 1 ? k : 0);
+    const strip = document.createElement('div');
+    strip.className = 'strip' + (horizontal ? ' x' : '');
+    const faces = [decoyFace(), freezeFace(col)];
+    for (let j = 0; j < n; j++) faces.push(decoyFace());
+    faces.push(olds[k]);
+    strip.append(...faces);
+    const total = faces.length, u = 100 / total;
+    strip.style.setProperty(horizontal ? 'width' : 'height', total * 100 + '%');
+    const pos = i => `${(-i * u).toFixed(4)}%`;
+    strip.style.setProperty('--from', pos(total - 1));
+    strip.style.setProperty('--antic', pos(total - 1 + 0.05));
+    strip.style.setProperty('--over', pos(1 - 0.09));
+    strip.style.setProperty('--back', pos(1 + 0.025));
+    strip.style.setProperty('--to', pos(1));
+    const dur = base + k * stagger + n * 0.035 + (opts.delay ?? 0);
+    longest = Math.max(longest, dur);
+    strip.style.animationDuration = dur + 's';
+    col.classList.remove('pre');
+    col._face.style.visibility = 'hidden';
+    col.classList.add('spinning');
+    col.appendChild(strip);
+    setTimeout(() => land(col, k, order.length), dur * 0.8 * 1000);
+    setTimeout(() => { strip.remove(); col._face.style.visibility = ''; col.classList.remove('spinning'); }, dur * 1000 + 20);
+  });
+  await wait(longest * 1000 + 40);
+}
+/* The moment a reel locks in place: a flash, a tiny haptic tap and (if on) a note */
+function land(col, k, count) {
+  col.classList.remove('landed'); void col.offsetWidth; col.classList.add('landed');
+  setTimeout(() => col.classList.remove('landed'), 600);
+  if (isTouch() && 'vibrate' in navigator && navigator.userActivation?.hasBeenActive) { try { navigator.vibrate(8); } catch (e) {} }
+  playNote(count > 1 ? k : 3, k === count - 1 && count > 1);
+}
+
+/* Optional sound effects (off by default): a rising note per reel, a chord at the end */
+let audioCtx = null;
+const soundOn = () => store.get('pk_sound', false);
+function playNote(step, last) {
+  if (!soundOn()) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const scale = [0, 2, 4, 7, 9, 12, 14];
+    const now = audioCtx.currentTime;
+    const notes = last ? [scale[step % 7], scale[step % 7] + 4, scale[step % 7] + 7] : [scale[step % 7]];
+    notes.forEach((semi, j) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'triangle';
+      o.frequency.value = 523.25 * Math.pow(2, semi / 12);
+      g.gain.setValueAtTime(0.0001, now + j * 0.02);
+      g.gain.exponentialRampToValueAtTime(last ? 0.09 : 0.12, now + j * 0.02 + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + j * 0.02 + (last ? 0.5 : 0.18));
+      o.connect(g).connect(audioCtx.destination);
+      o.start(now + j * 0.02); o.stop(now + j * 0.02 + 0.55);
+    });
+  } catch (e) {}
+}
+
+/* ==========================================================================
    History + persistence
    ========================================================================== */
 function persist() {
@@ -391,7 +483,7 @@ async function roll() {
   rolling = true; setRollBusy(true); dismissHint();
   const next = generatePalette(state.colors, state.locked);
   const moving = cols.filter((_, i) => !state.locked[i]).concat(gradientCol);
-  await reel(moving, () => commit(next));
+  await spin(moving, () => commit(next));
   rolling = false; setRollBusy(false);
   track('roll');
 }
@@ -402,7 +494,7 @@ async function rerollOne(i) {
   if (state.locked[i]) { nope(cols[i]); return; }
   busyCols.add(i); dismissHint();
   const next = state.colors.slice(); next[i] = pickContrasting(i, state.colors);
-  await reel([cols[i], gradientCol], () => commit(next), { step: 0 });
+  await spin([cols[i]], () => commit(next), { decoys: 4, base: 0.6 });
   busyCols.delete(i);
   haptic('reroll');
   track('reroll_color');
@@ -582,7 +674,7 @@ function importPalette(file) {
       if (vals.length < 6) throw new Error('bad');
       closeDrawer();
       const moving = cols.concat(gradientCol);
-      await reel(moving, () => commit(vals.slice(0, 6)));
+      await spin(moving, () => commit(vals.slice(0, 6)));
       toast('Palette imported');
       track('import');
     } catch (err) { toast('This file is not a Pickment palette', { icon: 'alert', duration: 2600 }); }
@@ -742,6 +834,7 @@ const ACTIONS = {
   roll, undo: () => travel(-1), redo: () => travel(1), share,
   'toggle-export': toggleExportMenu, 'open-drawer': () => (document.body.classList.contains('drawer-open') ? closeDrawer() : openDrawer()),
   'close-drawer': closeDrawer, 'toggle-dark': () => setDark(!state.dark),
+  'toggle-sound': () => { const on = !soundOn(); store.set('pk_sound', on); $('#soundSwitch').setAttribute('aria-checked', on); if (on) playNote(4, true); },
   import: () => $('#fileInput').click(), 'dismiss-hint': dismissHint,
   'editor-apply': () => closeEditor(true), 'editor-cancel': () => closeEditor(false)
 };
@@ -908,6 +1001,7 @@ async function boot() {
   if (Array.isArray(locks) && locks.length >= 6) state.locked = locks.slice(0, 6).map(Boolean);
   const savedFont = store.get('pk_font', null);
   setFont(fromURL.font || (FONTS.includes(savedFont) ? savedFont : FONTS[0]), false);
+  $('#soundSwitch').setAttribute('aria-checked', soundOn());
   const darkPref = store.get('darkModeEnabled', null);
   setDark(darkPref === null ? (fromURL.dark || matchMedia('(prefers-color-scheme: dark)').matches) : !!darkPref, false);
 
@@ -917,7 +1011,7 @@ async function boot() {
   pushHistory();
   paintAll(false);
   persist();
-  await intro();
+  await spin(all, () => {}, { fromBlank: true, base: 0.7, stagger: 0.12, decoys: 4 });
   ready = true;
   document.body.classList.add('ready');
   showHint();

@@ -122,31 +122,30 @@ body.drawer-open #palette{right:var(--drawer-w)}
 
 /* Per-color quick actions (desktop hover) */
 .col-actions{
-  position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%) scale(.92);
-  display:flex;flex-direction:column;gap:6px;
+  position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);
+  display:flex;flex-direction:column;gap:2px;padding:5px;
+  border-radius:18px;background:var(--ink);color:var(--bg);
+  box-shadow:0 10px 30px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.16);
   opacity:0;pointer-events:none;
-  transition:opacity .2s ease,transform .25s var(--ease);
+  transition:opacity .2s ease,transform .3s var(--ease);
 }
 .col:hover .col-actions,.col:focus-within .col-actions{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
 .col-actions button{
-  width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
-  color:var(--ink);
-  background:var(--bg);
-  border:1.5px solid color-mix(in srgb,var(--ink) 45%,var(--bg));
-  box-shadow:0 0 0 4px color-mix(in srgb,var(--bg) 85%,transparent),0 6px 18px rgba(0,0,0,.22);
-  transition:background .15s ease,transform .15s ease,border-color .15s ease;
+  width:40px;height:40px;border-radius:13px;display:grid;place-items:center;
+  color:var(--bg);background:transparent;
+  transition:background .15s ease,transform .15s ease,color .15s ease;
   position:relative;
 }
-.col-actions button:hover{background:color-mix(in srgb,var(--ink) 14%,var(--bg));border-color:var(--ink);transform:scale(1.06)}
-.col-actions button:active{transform:scale(.94)}
-.col-actions svg{width:20px;height:20px}
-.col-actions button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.col-actions button:hover{background:color-mix(in srgb,var(--bg) 22%,transparent)}
+.col-actions button:active{transform:scale(.9)}
+.col-actions svg{width:19px;height:19px;stroke-width:2.2}
+.col-actions button[aria-pressed="true"]{background:var(--bg);color:var(--ink)}
 .col-actions button:disabled{opacity:.35;pointer-events:none}
 .col-actions button::after{
-  content:attr(data-tip);position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%) translateX(4px);
-  font-family:var(--ui-font);box-shadow:0 4px 14px rgba(0,0,0,.18);
-  font-size:11px;font-weight:600;white-space:nowrap;padding:5px 8px;border-radius:7px;
-  background:var(--ink);color:var(--bg);opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease
+  content:attr(data-tip);position:absolute;right:calc(100% + 14px);top:50%;transform:translateY(-50%) translateX(4px);
+  font-family:var(--ui-font);font-size:12px;font-weight:600;white-space:nowrap;padding:6px 9px;border-radius:8px;
+  background:var(--ink);color:var(--bg);box-shadow:0 6px 18px rgba(0,0,0,.22);
+  opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease
 }
 .col-actions button:hover::after{opacity:1;transform:translateY(-50%) translateX(0)}
 
@@ -172,6 +171,38 @@ body.drawer-open #palette{right:var(--drawer-w)}
 .face.enter-rev{animation:faceInRev .62s cubic-bezier(.76,0,.24,1) both}
 .face.leave-rev{animation:faceOutRev .62s cubic-bezier(.76,0,.24,1) both}
 .col.nope{animation:nudge .3s ease}
+
+/* Slot reels */
+.strip{
+  position:absolute;left:0;top:0;width:100%;z-index:2;display:flex;flex-direction:column;pointer-events:none;
+  will-change:transform;animation-name:reelSpin;animation-fill-mode:both;animation-timing-function:linear
+}
+.strip.x{flex-direction:row;height:100%;top:0;left:0;animation-name:reelSpinX}
+.strip > .face{position:relative!important;inset:auto!important;flex:1 1 0;min-height:0!important;min-width:0;width:auto;height:auto}
+.face.blank{background:#0d0d0e}
+.face.decoy{filter:blur(1.5px) saturate(1.15)}
+@keyframes reelSpin{
+  0%{transform:translateY(var(--from));animation-timing-function:cubic-bezier(.4,0,.6,1)}
+  7%{transform:translateY(var(--antic));animation-timing-function:cubic-bezier(.5,0,.15,1)}
+  80%{transform:translateY(var(--over));animation-timing-function:cubic-bezier(.4,0,.4,1)}
+  91%{transform:translateY(var(--back));animation-timing-function:cubic-bezier(.3,0,.3,1)}
+  100%{transform:translateY(var(--to))}
+}
+@keyframes reelSpinX{
+  0%{transform:translateX(var(--from));animation-timing-function:cubic-bezier(.4,0,.6,1)}
+  7%{transform:translateX(var(--antic));animation-timing-function:cubic-bezier(.5,0,.15,1)}
+  80%{transform:translateX(var(--over));animation-timing-function:cubic-bezier(.4,0,.4,1)}
+  91%{transform:translateX(var(--back));animation-timing-function:cubic-bezier(.3,0,.3,1)}
+  100%{transform:translateX(var(--to))}
+}
+.col.spinning .col-actions,.col.spinning .lock-badge{opacity:0!important;pointer-events:none!important;transition:none}
+/* Flash when a reel locks in */
+.col.landed::before{
+  content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:linear-gradient(180deg,transparent 0%,rgba(255,255,255,.38) 45%,rgba(255,255,255,.38) 55%,transparent 100%);
+  background-size:100% 260%;animation:sheen .55s ease-out forwards
+}
+@keyframes sheen{0%{background-position:0 100%;opacity:1}100%{background-position:0 -60%;opacity:0}}
 
 /* Keyboard selection: a small marker at the top, the column widens like on hover */
 .col:focus-visible{outline:none}
