@@ -527,20 +527,30 @@ body.paper .face::after{
 body.paper .col-name{
   color:var(--bg);
   text-shadow:
-    1px 1px 1px rgba(255,255,255,.55),
-    1.5px 1.5px 3px rgba(255,255,255,.25),
-    -1px -1px 1px rgba(0,0,0,.32),
-    -2px -3px 5px rgba(0,0,0,.2);
+    .75px .75px .5px rgba(255,255,255,.34),
+    1.5px 1.5px 3px rgba(255,255,255,.12),
+    -.75px -.75px .75px rgba(0,0,0,.2),
+    -2px -3px 6px rgba(0,0,0,.1);
 }
 body.paper .col-info{
-  text-shadow:-.5px -.5px 0 rgba(0,0,0,.18),.5px .5px 0 rgba(255,255,255,.3);
+  text-shadow:-.5px -.5px 0 rgba(0,0,0,.12),.5px .5px 0 rgba(255,255,255,.2);
+}
+body.paper .is-gradient .col-name{
+  color:transparent;background:var(--gname) var(--gpos)/var(--gsize) no-repeat;
+  -webkit-background-clip:text;background-clip:text;text-shadow:none;
+  filter:drop-shadow(.75px .75px .5px rgba(255,255,255,.34)) drop-shadow(-.75px -.75px .75px rgba(0,0,0,.2)) drop-shadow(-2px -3px 5px rgba(0,0,0,.1));
+}
+@media (max-width:768px){
+  body.paper .is-gradient .col-name{
+    filter:drop-shadow(-.5px -.5px .5px rgba(255,255,255,.34)) drop-shadow(.5px .5px .5px rgba(0,0,0,.18)) drop-shadow(1px 2px 4px rgba(0,0,0,.09));
+  }
 }
 @media (max-width:768px){
   body.paper .col-name{
     text-shadow:
-      -.5px -.5px .5px rgba(255,255,255,.55),
-      -1px -1px 2px rgba(255,255,255,.2),
-      .75px .75px .5px rgba(0,0,0,.28),
-      1px 2px 3px rgba(0,0,0,.14);
+      -.5px -.5px .5px rgba(255,255,255,.34),
+      -1px -1px 2px rgba(255,255,255,.1),
+      .5px .5px .5px rgba(0,0,0,.18),
+      1px 2px 4px rgba(0,0,0,.09);
   }
 }

@@ -202,7 +202,7 @@ function setName(el, hex, animate) {
 
 /* Names keep one fixed, big size: long names wrap onto a second line instead of shrinking. */
 function fitName(el) { el.style.fontSize = ''; }
-function fitAllNames() { $$('.col-name', paletteEl).forEach(fitName); }
+function fitAllNames() { $$('.col-name', paletteEl).forEach(fitName); fitGradientName(); }
 
 function paintColumn(i, opts = {}) {
   const col = cols[i];
@@ -238,6 +238,7 @@ function paintGradient() {
   const ink = opposite(average(gradientStops()));
   gradientCol.style.setProperty('--ink', ink);
   gradientCol.style.setProperty('--bg', average(gradientStops()));
+  fitGradientName();
 }
 function paintAll(animateNames) {
   for (let i = 0; i < 6; i++) paintColumn(i, { animateName: animateNames });
@@ -373,7 +374,46 @@ const soundOn = () => store.get('pk_sound', false);
 /* Optional paper finish: grain, fibres and embossed type (purely visual) */
 function applyPaper(on) {
   document.body.classList.toggle('paper', on);
-  const sw = $('#paperSwitch'); if (sw) sw.setAttribute('aria-checked', on);
+  fitGradientName();
+}
+/* Easter egg: the Konami code switches the paper finish on and off */
+const KONAMI = ['arrowup','arrowup','arrowdown','arrowdown','arrowleft','arrowright','arrowleft','arrowright','b','a'];
+let konamiAt = 0, konamiSnap = null;
+/* The arrows of the code also lock, reroll and select: put everything back as it was */
+function undoKonamiSideEffects(snap) {
+  if (!snap) return;
+  snap.locked.forEach((v, i) => { if (state.locked[i] !== v) { state.locked[i] = v; paintLock(i); } });
+  store.set('lockedColors', state.locked);
+  deselect();
+  const back = () => {
+    if (historyIndex === snap.at) return;
+    if (rolling || busyCols.size) return setTimeout(back, 120);
+    travel(snap.at - historyIndex);
+  };
+  back();
+}
+document.addEventListener('keydown', e => {
+  const k = (e.key || '').toLowerCase();
+  konamiAt = k === KONAMI[konamiAt] ? konamiAt + 1 : (k === KONAMI[0] ? 1 : 0);
+  if (konamiAt === 1) konamiSnap = { locked: state.locked.slice(), at: historyIndex };
+  if (konamiAt === KONAMI.length) {
+    konamiAt = 0;
+    undoKonamiSideEffects(konamiSnap);
+    const on = !document.body.classList.contains('paper');
+    store.set('pk_paper', on); applyPaper(on);
+    toast(on ? 'Paper mode unlocked' : 'Back to flat');
+  }
+}, true);
+/* In paper mode the gradient's name is cut from the gradient itself */
+function fitGradientName() {
+  if (!gradientCol) return;
+  const name = gradientCol.querySelector('.face > .col-name'), face = gradientCol._face;
+  if (!name || !document.body.classList.contains('paper')) return;
+  const f = face.getBoundingClientRect(), n = name.getBoundingClientRect();
+  const compact = isCompact();
+  name.style.setProperty('--gname', gradientCss(compact ? 'to right' : 'to top'));
+  name.style.setProperty('--gsize', `${f.width}px ${f.height}px`);
+  name.style.setProperty('--gpos', compact ? `${f.left - n.left}px ${f.top - n.top}px` : `${n.right - f.right}px ${n.bottom - f.bottom}px`);
 }
 function playNote(step, last) {
   if (!soundOn()) return;
@@ -821,7 +861,6 @@ const ACTIONS = {
   roll, undo: () => travel(-1), redo: () => travel(1), share,
   'toggle-export': toggleExportMenu, 'open-drawer': () => (document.body.classList.contains('drawer-open') ? closeDrawer() : openDrawer()),
   'close-drawer': closeDrawer, 'toggle-dark': () => setDark(!state.dark),
-  'toggle-paper': () => { const on = !document.body.classList.contains('paper'); store.set('pk_paper', on); applyPaper(on); },
   'toggle-sound': () => { const on = !soundOn(); store.set('pk_sound', on); $('#soundSwitch').setAttribute('aria-checked', on); if (on) playNote(4, true); },
   import: () => $('#fileInput').click(), 'dismiss-hint': dismissHint,
   'editor-apply': () => closeEditor(true), 'editor-cancel': () => closeEditor(false)
