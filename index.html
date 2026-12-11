@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script>
+        // When served from a subfolder (e.g. user.github.io/pickment) without a trailing slash,
+        // relative paths like css/styles.css would resolve one level too high. Add the slash.
+        (function(){var p=location.pathname;if(p.length>1&&!/\/$|\.[a-z0-9]+$/i.test(p)){location.replace(p+'/'+location.search+location.hash);}})();
+    </script>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-FHT11HSXZF"></script>
     <script>
