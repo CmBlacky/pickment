@@ -24,15 +24,15 @@
     <meta name="robots" content="index, follow">
     <meta name="theme-color" content="#4100F5">
     <meta name="color-scheme" content="light dark">
-    <link rel="canonical" href="https://pickment.io/">
+    <link rel="canonical" href="https://cmblacky.github.io/pickment/">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <!-- Open Graph / Facebook -->
     <meta property="og:title" content="Pickment.io · Free Color Palette Generator" />
     <meta property="og:description" content="Roll beautiful, accessible color palettes in one click. Lock the colors you love, then export or share them." />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://pickment.io/" />
-    <meta property="og:image" content="https://pickment.io/og-image.png" />
+    <meta property="og:url" content="https://cmblacky.github.io/pickment/" />
+    <meta property="og:image" content="https://cmblacky.github.io/pickment/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Pickment: seven bold color columns with their names" />
@@ -40,7 +40,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Pickment.io · Free Color Palette Generator" />
     <meta name="twitter:description" content="Roll beautiful, accessible color palettes in one click. Lock the colors you love, then export or share them." />
-    <meta name="twitter:image" content="https://pickment.io/og-image.png" />
+    <meta name="twitter:image" content="https://cmblacky.github.io/pickment/og-image.png" />
     <meta name="twitter:creator" content="@charlie_barbaud" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -56,7 +56,7 @@
         "@context": "https://schema.org",
         "@type": "WebApplication",
         "name": "Pickment.io",
-        "url": "https://pickment.io/",
+        "url": "https://cmblacky.github.io/pickment/",
         "description": "Free online color palette generator tool to create, customize, and export beautiful accessible color schemes for design projects",
         "applicationCategory": "DesignApplication",
         "operatingSystem": "Any",
@@ -142,9 +142,11 @@
                     <li><kbd>Space</kbd><span>New palette</span></li>
                     <li><span class="help-ic"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span><span>Scroll up on a color to lock it</span></li>
                     <li><span class="help-ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></span><span>Scroll down to reroll that color</span></li>
-                    <li><kbd>1</kbd>–<kbd>6</kbd><span>Lock or unlock a color</span></li>
+                    <li><kbd>←</kbd><kbd>→</kbd><span>Pick a color with the keyboard</span></li>
+                    <li><kbd>↑</kbd><span>Lock it</span><kbd>↓</kbd><span>Reroll it</span></li>
+                    <li><kbd>↵</kbd><span>Edit</span><kbd>C</kbd><span>Copy</span></li>
                     <li><kbd>Z</kbd><span>Undo</span><kbd>⇧ Z</kbd><span>Redo</span></li>
-                    <li><span class="help-ic"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></span><span>Click a code to copy it</span></li>
+                    <li><kbd>1</kbd>–<kbd>6</kbd><span>Lock or unlock a color</span></li>
                 </ul>
                 <ul class="help touch-help">
                     <li><span class="help-ic"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></span><span>Swipe left to lock a color</span></li>
@@ -187,23 +189,33 @@
         </button>
     </nav>
 
-    <!-- Color editor -->
-    <div class="modal" id="editor" role="dialog" aria-modal="true" aria-labelledby="editorTitle" aria-hidden="true">
-        <div class="modal-card">
-            <div class="editor-swatch" id="editorSwatch">
-                <input type="color" id="editorNative" aria-label="Color picker">
-                <span class="editor-swatch-hint">Open color picker</span>
+    <!-- Color editor (custom picker) -->
+    <div class="modal" id="editor" role="dialog" aria-modal="true" aria-labelledby="pkName" aria-hidden="true">
+        <div class="picker">
+            <div class="pk-head" id="pkHead">
+                <div class="pk-head-top">
+                    <span class="pk-hexlabel" id="pkHexLabel">#4100F5</span>
+                    <span class="pk-contrast" id="pkContrast" title="Contrast with the text color of this column"></span>
+                </div>
+                <div class="pk-name" id="pkName">Klein Blue</div>
             </div>
-            <div class="editor-body">
-                <h3 id="editorTitle">Edit color</h3>
-                <label class="field">
-                    <span>HEX</span>
-                    <input type="text" id="editorHex" maxlength="7" spellcheck="false" autocomplete="off" inputmode="text">
-                </label>
-                <p class="editor-contrast" id="editorContrast"></p>
+            <div class="pk-body">
+                <div class="pk-sv" id="pkSV" role="slider" tabindex="0" aria-label="Saturation and brightness" aria-valuetext="">
+                    <div class="pk-thumb" id="pkSVThumb"></div>
+                </div>
+                <div class="pk-hue" id="pkHue" role="slider" tabindex="0" aria-label="Hue" aria-valuemin="0" aria-valuemax="360">
+                    <div class="pk-thumb" id="pkHueThumb"></div>
+                </div>
+                <div class="pk-fields">
+                    <label class="field pk-hex"><span>HEX</span><input type="text" id="editorHex" maxlength="7" spellcheck="false" autocomplete="off"></label>
+                    <label class="field pk-num"><span>R</span><input type="number" min="0" max="255" id="pkR" inputmode="numeric"></label>
+                    <label class="field pk-num"><span>G</span><input type="number" min="0" max="255" id="pkG" inputmode="numeric"></label>
+                    <label class="field pk-num"><span>B</span><input type="number" min="0" max="255" id="pkB" inputmode="numeric"></label>
+                </div>
+                <div class="pk-shades" id="pkShades" aria-label="Lighter and darker versions"></div>
                 <div class="modal-actions">
                     <button class="btn btn-ghost" data-action="editor-cancel">Cancel</button>
-                    <button class="btn btn-primary" data-action="editor-apply">Apply</button>
+                    <button class="btn btn-primary" data-action="editor-apply">Apply <kbd class="desktop-only">↵</kbd></button>
                 </div>
             </div>
         </div>
@@ -212,7 +224,7 @@
     <!-- First-visit hint -->
     <div class="hint" id="hint" role="status" hidden>
         <div class="hint-text desktop-help-inline">
-            <strong>Welcome to Pickment.</strong> Press <kbd>Space</kbd> for a new palette. Scroll up on a color to lock it, scroll down to reroll it.
+            <strong>Welcome to Pickment.</strong> Press <kbd>Space</kbd> for a new palette. Scroll up on a color to lock it, down to reroll it. Or use <kbd>←</kbd><kbd>→</kbd> then <kbd>↑</kbd><kbd>↓</kbd>.
         </div>
         <div class="hint-text touch-help-inline">
             <strong>Welcome to Pickment.</strong> Swipe a color left to lock it, right to reroll it. Tap it to edit.
@@ -223,6 +235,7 @@
     <div id="toasts" class="toasts" aria-live="polite"></div>
     <input type="file" id="fileInput" accept=".svg,image/svg+xml" hidden>
 
+    <script src="js/names.js" defer></script>
     <script src="js/app.js" defer></script>
 </body>
 </html>
