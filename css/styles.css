@@ -506,3 +506,51 @@ body.drawer-open .drawer{transform:none;visibility:visible;transition:transform 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
 }
+
+/* ==========================================================================
+   Paper & emboss finish (optional, Settings)
+   A lit relief map (cotton tooth + fine grain) and a blind emboss: the name
+   is the same color as the sheet and only exists through light and shadow.
+   ========================================================================== */
+body.paper .face{
+  box-shadow:inset 1px 0 0 rgba(255,255,255,.14),inset -1px 0 0 rgba(0,0,0,.12),inset -18px 0 24px -22px rgba(0,0,0,.4);
+}
+body.paper .face::after{
+  content:"";position:absolute;inset:0;z-index:5;pointer-events:none;
+  background-image:
+    linear-gradient(135deg,rgba(255,255,255,.10),transparent 45%,rgba(0,0,0,.08)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.022' numOctaves='5' seed='4' stitchTiles='stitch' result='c'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' seed='9' stitchTiles='stitch' result='g'/%3E%3CfeComposite in='c' in2='g' operator='arithmetic' k2='.55' k3='.45' result='h'/%3E%3CfeDiffuseLighting in='h' surfaceScale='2.2' diffuseConstant='1' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='225' elevation='58'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+  background-size:100% 100%,512px 512px;
+  mix-blend-mode:soft-light;opacity:.6
+}
+/* Blind emboss, light from the top left. Desktop names are rotated 180deg, so offsets are flipped there. */
+body.paper .col-name{
+  color:var(--bg);
+  text-shadow:
+    .75px .75px .5px rgba(255,255,255,.34),
+    1.5px 1.5px 3px rgba(255,255,255,.12),
+    -.75px -.75px .75px rgba(0,0,0,.2),
+    -2px -3px 6px rgba(0,0,0,.1);
+}
+body.paper .col-info{
+  text-shadow:-.5px -.5px 0 rgba(0,0,0,.12),.5px .5px 0 rgba(255,255,255,.2);
+}
+body.paper .is-gradient .col-name{
+  color:transparent;background:var(--gname) var(--gpos)/var(--gsize) no-repeat;
+  -webkit-background-clip:text;background-clip:text;text-shadow:none;
+  filter:drop-shadow(.75px .75px .5px rgba(255,255,255,.34)) drop-shadow(-.75px -.75px .75px rgba(0,0,0,.2)) drop-shadow(-2px -3px 5px rgba(0,0,0,.1));
+}
+@media (max-width:768px){
+  body.paper .is-gradient .col-name{
+    filter:drop-shadow(-.5px -.5px .5px rgba(255,255,255,.34)) drop-shadow(.5px .5px .5px rgba(0,0,0,.18)) drop-shadow(1px 2px 4px rgba(0,0,0,.09));
+  }
+}
+@media (max-width:768px){
+  body.paper .col-name{
+    text-shadow:
+      -.5px -.5px .5px rgba(255,255,255,.34),
+      -1px -1px 2px rgba(255,255,255,.1),
+      .5px .5px .5px rgba(0,0,0,.18),
+      1px 2px 4px rgba(0,0,0,.09);
+  }
+}
