@@ -924,4 +924,9 @@ async function boot() {
   document.body.classList.add('ready');
   showHint();
 }
-boot();
+boot().catch(err => {
+  /* Never leave a black screen: show the palette without the intro animation */
+  console.error('Pickment boot failed', err);
+  try { allCols().forEach(c => c.classList.remove('pre', 'out', 'in')); paintAll(false); } catch (e) {}
+  ready = true; document.body.classList.add('ready');
+});

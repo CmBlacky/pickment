@@ -512,6 +512,9 @@ body.drawer-open .drawer{transform:none;visibility:visible;transition:transform 
   .toasts{top:calc(12px + env(safe-area-inset-top))}
 }
 
+.boot-fail{position:fixed;inset:0;z-index:100;display:grid;place-content:center;gap:14px;text-align:center;color:#fff;font-size:15px}
+.boot-fail button{justify-self:center;height:42px;padding:0 18px;border-radius:12px;background:#fff;color:#111;font-weight:700}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
 }
