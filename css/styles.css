@@ -538,9 +538,9 @@ body.paper .col-info{
 @media (max-width:768px){
   body.paper .col-name{
     text-shadow:
-      -1px -1px 1px rgba(255,255,255,.55),
-      -1.5px -1.5px 3px rgba(255,255,255,.25),
-      1px 1px 1px rgba(0,0,0,.32),
-      2px 3px 5px rgba(0,0,0,.2);
+      -.5px -.5px .5px rgba(255,255,255,.55),
+      -1px -1px 2px rgba(255,255,255,.2),
+      .75px .75px .5px rgba(0,0,0,.28),
+      1px 2px 3px rgba(0,0,0,.14);
   }
 }
