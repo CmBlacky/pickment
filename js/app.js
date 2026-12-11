@@ -1,7 +1,7 @@
 'use strict';
 /* Pickment.io: roll, lock, tweak and share color palettes. */
 
-const colorDatabase = {"#4100F5":"Klein Blue","#CDF564":"Citric","#9BF0E1":"Aquamarine","#F037A5":"Fuchsia","#FF4632":"Tangerine","#191414":"Black","#00D084":"Gradient","#FF0000":"Red","#00FF00":"Lime","#0000FF":"Blue","#FFFF00":"Yellow","#FF00FF":"Magenta","#00FFFF":"Cyan","#FFA500":"Orange","#800080":"Purple","#FFC0CB":"Pink","#A52A2A":"Brown","#808080":"Gray","#000000":"Black","#FFFFFF":"White","#FFD700":"Gold","#C0C0C0":"Silver","#4B0082":"Indigo","#EE82EE":"Violet","#F5DEB3":"Wheat","#8B4513":"Saddle Brown","#2F4F4F":"Dark Slate","#00CED1":"Dark Turquoise","#9400D3":"Dark Violet","#FF1493":"Deep Pink","#00BFFF":"Deep Sky","#696969":"Dim Gray","#1E90FF":"Dodger Blue","#B22222":"Fire Brick","#228B22":"Forest Green","#DCDCDC":"Gainsboro","#DAA520":"Goldenrod","#008000":"Green","#ADFF2F":"Green Yellow","#F0FFF0":"Honeydew","#FF69B4":"Hot Pink","#CD5C5C":"Indian Red","#FFFFF0":"Ivory","#F0E68C":"Khaki","#E6E6FA":"Lavender","#7CFC00":"Lawn Green","#FFFACD":"Lemon Chiffon","#ADD8E6":"Light Blue","#F08080":"Light Coral","#E0FFFF":"Light Cyan","#90EE90":"Light Green","#FFB6C1":"Light Pink","#FFA07A":"Light Salmon","#20B2AA":"Light Sea","#87CEFA":"Light Sky","#778899":"Light Slate","#B0C4DE":"Light Steel","#FFFFE0":"Light Yellow","#32CD32":"Lime Green","#FAF0E6":"Linen","#800000":"Maroon","#66CDAA":"Medium Aqua","#0000CD":"Medium Blue","#BA55D3":"Medium Orchid","#9370DB":"Medium Purple","#3CB371":"Medium Sea","#7B68EE":"Medium Slate","#00FA9A":"Medium Spring","#48D1CC":"Medium Turquoise","#C71585":"Medium Violet","#191970":"Midnight Blue","#F5FFFA":"Mint Cream","#FFE4E1":"Misty Rose","#FFE4B5":"Moccasin","#FFDEAD":"Navajo White","#000080":"Navy","#FDF5E6":"Old Lace","#808000":"Olive","#6B8E23":"Olive Drab","#FF4500":"Orange Red","#DA70D6":"Orchid","#EEE8AA":"Pale Goldenrod","#98FB98":"Pale Green","#AFEEEE":"Pale Turquoise","#DB7093":"Pale Violet","#FFEFD5":"Papaya Whip","#FFDAB9":"Peach Puff","#CD853F":"Peru","#DDA0DD":"Plum","#B0E0E6":"Powder Blue","#BC8F8F":"Rosy Brown","#4169E1":"Royal Blue","#FA8072":"Salmon","#F4A460":"Sandy Brown","#2E8B57":"Sea Green","#FFF5EE":"Seashell","#A0522D":"Sienna","#87CEEB":"Sky Blue","#6A5ACD":"Slate Blue","#708090":"Slate Gray","#FFFAFA":"Snow","#00FF7F":"Spring Green","#4682B4":"Steel Blue","#D2B48C":"Tan","#008080":"Teal","#D8BFD8":"Thistle","#FF6347":"Tomato","#40E0D0":"Turquoise","#F5DEB3":"Wheat","#F5F5F5":"White Smoke","#9ACD32":"Yellow Green","#E0FFFF":"Azure","#F0F8FF":"Alice Blue","#FAEBD7":"Antique White","#F5FFFA":"Mint Cream","#E6F2FF":"Alice Blue","#F0FFFF":"Azure","#FFFAFA":"Snow","#F5F5DC":"Beige","#FFE4C4":"Bisque","#FFEBCD":"Blanched Almond","#8A2BE2":"Blue Violet","#A9A9A9":"Dark Gray","#006666":"Dark Cyan","#8B008B":"Dark Magenta","#556B2F":"Dark Khaki","#DC143C":"Crimson","#00008B":"Dark Blue","#008B8B":"Dark Cyan","#8B0000":"Dark Red","#4169E1":"Royal Blue","#1C1C1C":"Ebon","#2F4F4F":"Dark Slate Gray","#97FFFF":"Dark Turquoise Light","#00CED1":"Dark Turquoise","#9400D3":"Dark Violet","#FF8C00":"Dark Orange","#8FBC8F":"Dark Sea Green","#3CB371":"Medium Sea Green","#20B2AA":"Light Sea Green","#FFB6C1":"Light Pink","#FFC0CB":"Pink","#FFB347":"Pastel Orange","#FFDAB9":"Peach Puff","#B0E0E6":"Powder Blue","#87CEEB":"Sky Blue","#87CEFA":"Light Sky Blue","#00BFFF":"Deep Sky Blue","#ADD8E6":"Light Blue","#B0C4DE":"Light Steel Blue","#BFEFFF":"Light Cyan","#D3D3D3":"Light Gray","#FFE4B5":"Moccasin","#8B7355":"Burlywood","#CD5C5C":"Indian Red","#F08080":"Light Coral","#FA8072":"Salmon","#FF7F50":"Coral","#FFD700":"Gold","#FFA500":"Orange","#FF8C00":"Dark Orange","#FF6347":"Tomato","#FF4500":"Orange Red","#DC143C":"Crimson","#C71585":"Medium Violet Red","#FF1493":"Deep Pink","#FF69B4":"Hot Pink","#FFB6C1":"Light Pink","#FFC0CB":"Pink","#FFDAB9":"Peach Puff","#FFEFD5":"Papaya Whip","#FFEBCD":"Blanched Almond","#FFE4B5":"Moccasin","#FFDEAD":"Navajo White","#FFDBAC":"Peach","#E9967A":"Dark Salmon","#F08080":"Light Salmon","#CD5C5C":"Indian Red","#8B4513":"Saddle Brown","#A0522D":"Sienna","#D2B48C":"Tan","#DEB887":"Burlywood","#D2691E":"Chocolate","#BC8F8F":"Rosy Brown","#CD853F":"Peru","#DAA520":"Goldenrod","#B8860B":"Dark Goldenrod","#FFD700":"Gold","#FFFF00":"Yellow","#FFFFE0":"Light Yellow","#FFFACD":"Lemon Chiffon","#FAFAD2":"Light Goldenrod","#FFEFD5":"Papaya Whip","#FFEBCD":"Blanched Almond","#FFDAB9":"Peach Puff","#FFDEAD":"Navajo White","#FFDBAC":"Peach","#FFE4B5":"Moccasin","#ADFF2F":"Green Yellow","#7FFF00":"Chartreuse","#7CFC00":"Lawn Green","#00FF00":"Lime","#32CD32":"Lime Green","#3CB371":"Medium Sea Green","#2E8B57":"Sea Green","#228B22":"Forest Green","#008000":"Green","#006400":"Dark Green","#556B2F":"Dark Khaki","#6B8E23":"Olive Drab","#808000":"Olive","#9ACD32":"Yellow Green","#FFFACD":"Lemon Chiffon","#F0E68C":"Khaki","#EEE8AA":"Pale Goldenrod","#BDB76B":"Dark Khaki","#F5DEB3":"Wheat","#FFD700":"Gold","#DAA520":"Goldenrod","#B8860B":"Dark Goldenrod","#CD853F":"Peru","#DEB887":"Burlywood","#D2B48C":"Tan","#BC8F8F":"Rosy Brown","#8B4513":"Saddle Brown","#A0522D":"Sienna","#D2691E":"Chocolate","#FF8C00":"Dark Orange","#FFA500":"Orange","#FF6347":"Tomato","#FF4500":"Orange Red","#DC143C":"Crimson","#FF0000":"Red","#8B0000":"Dark Red","#800000":"Maroon","#CD5C5C":"Indian Red","#F08080":"Light Coral","#FA8072":"Salmon","#E9967A":"Dark Salmon","#FF7F50":"Coral","#FF6347":"Tomato","#FF69B4":"Hot Pink","#FF1493":"Deep Pink","#C71585":"Medium Violet Red","#EE82EE":"Violet","#DA70D6":"Orchid","#BA55D3":"Medium Orchid","#9370DB":"Medium Purple","#8B008B":"Dark Magenta","#800080":"Purple","#4B0082":"Indigo","#9932CC":"Dark Orchid","#9400D3":"Dark Violet","#6A0DAD":"Blue Violet","#8A2BE2":"Blue Violet","#0000CD":"Medium Blue","#0000FF":"Blue","#00008B":"Dark Blue","#000080":"Navy","#191970":"Midnight Blue","#00CED1":"Dark Turquoise","#40E0D0":"Turquoise","#20B2AA":"Light Sea Green","#48D1CC":"Medium Turquoise","#7FFFD4":"Aquamarine","#AFEEEE":"Pale Turquoise","#00FFFF":"Cyan","#00FF00":"Lime","#32CD32":"Lime Green","#00FA9A":"Medium Spring Green","#F0FFF0":"Honeydew","#F5FFFA":"Mint Cream","#F0FFFF":"Azure","#E0FFFF":"Light Cyan","#FFFF00":"Yellow","#FFFACD":"Lemon Chiffon","#FFFAF0":"Floral White","#FFFFF0":"Ivory","#FFFBF0":"Old Lace"};
+const NAME_OVERRIDES = {"#4100F5":"Klein Blue","#CDF564":"Citric","#9BF0E1":"Aquamarine","#F037A5":"Fuchsia","#FF4632":"Tangerine","#191414":"Black"};
 
 /* ==========================================================================
    Helpers
@@ -93,44 +93,45 @@ function pickContrasting(i, colors) {
 }
 
 /* ==========================================================================
-   Color names (local dictionary first, then public APIs, cached)
+   Color names: ~5,000 curated names (js/names.js), matched perceptually
+   in OKLab, with a slight preference for short names so they stay big.
    ========================================================================== */
-const DB_ENTRIES = Object.entries(colorDatabase).map(([h, n]) => [h, n, hexToRgb(h)]);
-const nameCache = new Map(Object.entries(store.get('pk_names', {})));
-const pendingNames = new Map();
-function localName(hex) {
-  const t = hexToRgb(hex); let best = 'Custom', min = Infinity;
-  for (const [, n, rgb] of DB_ENTRIES) { const d = (t.r - rgb.r) ** 2 + (t.g - rgb.g) ** 2 + (t.b - rgb.b) ** 2; if (d < min) { min = d; best = n; } }
+const srgbToLinear = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+function hexToOklab(hex) {
+  const { r, g, b } = hexToRgb(hex);
+  const R = srgbToLinear(r), G = srgbToLinear(g), B = srgbToLinear(b);
+  const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
+  const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
+  const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
+  return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s];
+}
+const NAMES = (() => {
+  const raw = (window.COLOR_NAMES || '').split(';').filter(Boolean);
+  const n = raw.length, L = new Float32Array(n), A = new Float32Array(n), B = new Float32Array(n), names = new Array(n), pen = new Float32Array(n);
+  raw.forEach((e, i) => {
+    const [l, a, b] = hexToOklab('#' + e.slice(0, 6)); L[i] = l; A[i] = a; B[i] = b;
+    names[i] = e.slice(6); pen[i] = Math.max(0, names[i].length - 11) * 0.0045;
+  });
+  return { n, L, A, B, names, pen };
+})();
+const nameMemo = new Map();
+function nameOf(hex) {
+  hex = hex.toUpperCase();
+  if (NAME_OVERRIDES[hex]) return NAME_OVERRIDES[hex];
+  if (nameMemo.has(hex)) return nameMemo.get(hex);
+  const [l, a, b] = hexToOklab(hex);
+  let best = 'Custom', min = Infinity;
+  for (let i = 0; i < NAMES.n; i++) {
+    const dl = l - NAMES.L[i], da = a - NAMES.A[i], db = b - NAMES.B[i];
+    const d = Math.sqrt(dl * dl + da * da + db * db) + NAMES.pen[i];
+    if (d < min) { min = d; best = NAMES.names[i]; }
+  }
+  nameMemo.set(hex, best);
   return best;
 }
-function knownName(hex) { return colorDatabase[hex] || nameCache.get(hex) || null; }
-async function fetchJSON(url, ms = 2500) {
-  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
-  try { const r = await fetch(url, { signal: ctl.signal }); if (!r.ok) throw new Error(r.status); return await r.json(); } finally { clearTimeout(t); }
-}
-function persistNames() {
-  const obj = {}; const entries = Array.from(nameCache.entries()).slice(-400);
-  entries.forEach(([k, v]) => { obj[k] = v; }); store.set('pk_names', obj);
-}
-function getName(hex) {
-  const k = knownName(hex); if (k) return Promise.resolve(k);
-  if (pendingNames.has(hex)) return pendingNames.get(hex);
-  const h = hex.slice(1);
-  const p = (async () => {
-    let name = null;
-    try { const d = await fetchJSON(`https://api.color.pizza/v1/?values=${h}&list=bestOf`); name = d?.colors?.[0]?.name || null; } catch (e) {}
-    if (!name) { try { const d = await fetchJSON(`https://www.thecolorapi.com/id?hex=${h}`); name = d?.name?.value || null; } catch (e) {} }
-    if (name) { nameCache.set(hex, name); persistNames(); }
-    pendingNames.delete(hex);
-    return name || localName(hex);
-  })();
-  pendingNames.set(hex, p);
-  return p;
-}
-/* Wait a short moment for names so they land with the colors; late names fade in. */
-async function warmNames(colors, budget = 700) {
-  await Promise.race([Promise.all(colors.map(getName)), wait(budget)]);
-}
+const knownName = nameOf, localName = nameOf;
+const getName = hex => Promise.resolve(nameOf(hex));
+const warmNames = () => Promise.resolve();
 
 /* ==========================================================================
    State
@@ -164,6 +165,7 @@ function buildPalette() {
     col.className = 'col';
     col.dataset.i = i;
     col.setAttribute('role', 'group');
+    col.tabIndex = 0;
     col.innerHTML = `
       <button class="col-info" type="button"><span class="hex"></span><span class="meta rgb"></span><span class="meta cmyk"></span><span class="copied-label">Copied!</span></button>
       <div class="col-actions">
@@ -182,6 +184,8 @@ function buildPalette() {
   gradientCol = document.createElement('div');
   gradientCol.className = 'col is-gradient';
   gradientCol.setAttribute('role', 'group');
+  gradientCol.tabIndex = 0;
+  gradientCol.dataset.i = 6;
   gradientCol.setAttribute('aria-label', 'Gradient of the palette. Click to copy its CSS');
   gradientCol.innerHTML = `<button class="col-info" type="button" aria-label="Copy gradient CSS"><span class="hex">GRADIENT</span><span class="meta">${isTouch() ? 'Tap' : 'Click'} to copy CSS</span><span class="copied-label">CSS copied!</span></button><div class="col-name">Gradient</div>`;
   paletteEl.appendChild(gradientCol);
@@ -189,26 +193,16 @@ function buildPalette() {
 
 function setName(el, hex, animate) {
   const nameEl = el.querySelector('.col-name');
-  const immediate = knownName(hex);
-  const apply = n => {
-    if (nameEl.textContent === n) return;
-    if (animate && nameEl.textContent) {
-      nameEl.classList.add('swap');
-      setTimeout(() => { nameEl.textContent = n; fitName(nameEl); nameEl.classList.remove('swap'); }, 220);
-    } else { nameEl.textContent = n; fitName(nameEl); }
-  };
-  apply(immediate || localName(hex));
-  if (!immediate) getName(hex).then(n => { if (state.colors[+el.dataset.i] === hex) apply(n); });
+  const n = nameOf(hex);
+  if (nameEl.textContent === n) return;
+  if (animate && nameEl.textContent) {
+    nameEl.classList.add('swap');
+    setTimeout(() => { nameEl.textContent = n; nameEl.classList.remove('swap'); }, 200);
+  } else nameEl.textContent = n;
 }
 
-/* Shrink long names so they fit instead of being cut off */
-function fitName(el) {
-  el.style.fontSize = '';
-  const vertical = getComputedStyle(el).writingMode.startsWith('vertical');
-  const over = () => vertical ? el.scrollHeight > el.clientHeight + 1 : el.scrollWidth > el.clientWidth + 1;
-  let size = parseFloat(getComputedStyle(el).fontSize); const min = vertical ? 30 : 22;
-  for (let n = 0; n < 14 && over() && size > min; n++) { size *= 0.9; el.style.fontSize = size + 'px'; }
-}
+/* Names keep one fixed, big size: long names wrap onto a second line instead of shrinking. */
+function fitName(el) { el.style.fontSize = ''; }
 function fitAllNames() { $$('.col-name', paletteEl).forEach(fitName); }
 
 function paintColumn(i, opts = {}) {
@@ -281,21 +275,42 @@ function updateFavicon() {
    Animations
    ========================================================================== */
 const animated = () => !mqReduced.matches;
+const randRot = () => ((Math.random() * 2 - 1) * 1.6).toFixed(2) + 'deg';
 function playOut(els) {
   if (!animated()) return Promise.resolve();
-  els.forEach(el => { el.classList.remove('in'); void el.offsetWidth; el.classList.add('out'); });
-  return wait(330);
-}
-function playIn(els, stagger = 0.22) {
-  if (!animated()) { els.forEach(el => el.classList.remove('out', 'in', 'pre')); return Promise.resolve(); }
-  let last = 0;
-  els.forEach(el => {
-    const d = els.length > 1 ? Math.random() * stagger : 0; last = Math.max(last, d);
-    el.style.setProperty('--d', d.toFixed(3) + 's');
-    el.classList.remove('out'); void el.offsetWidth; el.classList.add('in'); el.classList.remove('pre');
+  els.forEach((el, k) => {
+    el._anim = null;
+    el.style.setProperty('--rot', randRot());
+    el.style.animationDelay = (k * 0.015) + 's';
+    el.classList.remove('in'); void el.offsetWidth; el.classList.add('out');
   });
-  setTimeout(() => { paletteEl.classList.remove('thud'); void paletteEl.offsetWidth; paletteEl.classList.add('thud'); }, (last + 0.42) * 1000);
-  return wait((last + 0.62) * 1000).then(() => els.forEach(el => el.classList.remove('in')));
+  return wait(270 + els.length * 15);
+}
+/* Impact: the whole palette jolts a little each time a column lands */
+function impact(strength) {
+  paletteEl.style.setProperty('--sy', (isCompact() ? 0 : 3 + strength * 5).toFixed(1) + 'px');
+  paletteEl.style.setProperty('--sx', ((Math.random() * 2 - 1) * (isCompact() ? 4 : 1.5)).toFixed(1) + 'px');
+  paletteEl.classList.remove('thud'); void paletteEl.offsetWidth; paletteEl.classList.add('thud');
+  if (isTouch() && 'vibrate' in navigator && navigator.userActivation?.hasBeenActive) { try { navigator.vibrate(6 + Math.round(strength * 10)); } catch (e) {} }
+}
+function playIn(els, opts = {}) {
+  if (!animated()) { els.forEach(el => el.classList.remove('out', 'in', 'pre')); return Promise.resolve(); }
+  const step = opts.step ?? 0.06, jitter = opts.jitter ?? 0.04, base = opts.base ?? 0;
+  let last = 0; const token = Symbol();
+  const order = els.slice().sort((x, y) => cols.concat(gradientCol).indexOf(x) - cols.concat(gradientCol).indexOf(y));
+  order.forEach((el, k) => {
+    const d = els.length > 1 ? base + k * step + Math.random() * jitter : 0;
+    last = Math.max(last, d);
+    el.style.animationDelay = '';
+    el.style.setProperty('--d', d.toFixed(3) + 's');
+    el.style.setProperty('--rot', randRot());
+    el._anim = token;
+    el.classList.remove('out'); void el.offsetWidth; el.classList.add('in'); el.classList.remove('pre');
+    setTimeout(() => el._anim === token && impact(els.length > 1 ? 0.35 + 0.65 * (k + 1) / order.length : 0.7), (d + 0.38) * 1000);
+  });
+  const done = wait((last + 1.05) * 1000).then(() => els.forEach(el => { if (el._anim === token) el.classList.remove('in'); }));
+  /* Controls unlock as soon as the last column has landed, not when every flourish ends */
+  return opts.full ? done : wait((last + 0.45) * 1000);
 }
 
 /* ==========================================================================
@@ -445,6 +460,7 @@ function toast(msg, opts = {}) {
    ========================================================================== */
 const EXPORTS = [
   { id: 'png', icon: 'swatch', title: 'Image (PNG)', sub: 'Ready to post or drop in a deck' },
+  { id: 'copy-image', icon: 'image', title: 'Copy image', sub: 'Paste it straight into a chat' },
   { id: 'svg', icon: 'file', title: 'SVG file', sub: 'Editable, re-importable here' },
   { sep: true },
   { id: 'css', icon: 'code', title: 'Copy CSS variables', sub: '--color-1 … --gradient' },
@@ -462,6 +478,7 @@ function renderExportLists() {
 async function runExport(id) {
   closeMenus();
   if (id === 'png') await exportPNG();
+  else if (id === 'copy-image') await copyImage();
   else if (id === 'svg') await exportSVG();
   else if (id === 'css') {
     const lines = state.colors.map((c, i) => `  --color-${i + 1}: ${c};`);
@@ -483,6 +500,23 @@ const fileBase = () => 'pickment-' + state.colors.map(c => c.slice(1).toLowerCas
 async function paletteNames() { return Promise.all(state.colors.map(c => Promise.race([getName(c), wait(1500).then(() => localName(c))]))); }
 
 async function exportPNG() {
+  const blob = await renderPNG();
+  if (!blob) { toast('Could not create the image', { icon: 'alert' }); return; }
+  const file = new File([blob], fileBase() + '.png', { type: 'image/png' });
+  if (isTouch() && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'My Pickment palette' }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  download(blob, file.name);
+  toast('Image downloaded');
+}
+async function copyImage() {
+  try {
+    if (!window.ClipboardItem || !navigator.clipboard?.write) throw new Error('unsupported');
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': renderPNG() })]);
+    toast('Image copied, paste it anywhere', { icon: 'image' });
+  } catch (e) { await exportPNG(); }
+}
+async function renderPNG() {
   const W = 1600, H = 1000, S = 2, colW = W / 7;
   const fam = state.font;
   try { await Promise.all([document.fonts.load(`900 80px ${fam}`), document.fonts.load(`700 20px ${fam}`), document.fonts.load(`500 15px ${fam}`)]); } catch (e) {}
@@ -511,14 +545,7 @@ async function exportPNG() {
   drawCol(6, grad, gInk, ['GRADIENT'], 'Gradient');
   x.fillStyle = gInk; x.globalAlpha = 0.85; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
   x.font = `600 15px 'Inter', sans-serif`; x.fillText('pickment.io', 6 * colW + colW / 2, H - 24); x.globalAlpha = 1;
-  const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
-  if (!blob) { toast('Could not create the image', { icon: 'alert' }); return; }
-  const file = new File([blob], fileBase() + '.png', { type: 'image/png' });
-  if (isTouch() && navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: 'My Pickment palette' }); return; } catch (e) { if (e.name === 'AbortError') return; }
-  }
-  download(blob, file.name);
-  toast('Image downloaded');
+  return new Promise(r => cv.toBlob(r, 'image/png'));
 }
 
 async function exportSVG() {
@@ -577,25 +604,64 @@ async function share() {
 /* ==========================================================================
    Editor
    ========================================================================== */
-const editor = $('#editor'), edHex = $('#editorHex'), edNative = $('#editorNative'), edSwatch = $('#editorSwatch'), edContrast = $('#editorContrast');
-let editing = null, editValue = null;
+const editor = $('#editor'), edHex = $('#editorHex');
+const pk = { head: $('#pkHead'), name: $('#pkName'), hexLabel: $('#pkHexLabel'), contrast: $('#pkContrast'), sv: $('#pkSV'), svThumb: $('#pkSVThumb'), hue: $('#pkHue'), hueThumb: $('#pkHueThumb'), r: $('#pkR'), g: $('#pkG'), b: $('#pkB'), shades: $('#pkShades') };
+let editing = null, editValue = null, hsv = { h: 0, s: 0, v: 0 };
+const hsvToHex = (h, s, v) => {
+  const f = n => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); };
+  return rgbToHex(f(5) * 255, f(3) * 255, f(1) * 255);
+};
+const hexToHsv = hex => { const { r, g, b } = hexToRgb(hex); const o = rgbToHsv(r, g, b); return { h: o.h * 360, s: o.s, v: o.v }; };
+const hexToHsl = hex => {
+  let { r, g, b } = hexToRgb(hex); r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2; let h = 0, s = 0;
+  if (max !== min) { const d = max - min; s = l > .5 ? d / (2 - max - min) : d / (max + min); h = rgbToHsv(r * 255, g * 255, b * 255).h * 360; }
+  return { h, s, l };
+};
+const hslToHex = (h, s, l) => { const a = s * Math.min(l, 1 - l); const f = n => { const k = (n + h / 30) % 12; return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }; return rgbToHex(f(0) * 255, f(8) * 255, f(4) * 255); };
+
 function openEditor(i) {
   if (!ready || rolling || busyCols.has(i)) return;
   editing = i; editValue = state.colors[i];
-  edHex.value = editValue; edNative.value = editValue.toLowerCase();
-  previewEdit(editValue);
+  hsv = hexToHsv(editValue);
+  renderPicker({ from: 'open' });
   editor.classList.add('open'); editor.setAttribute('aria-hidden', 'false');
-  if (!isTouch()) setTimeout(() => { edHex.focus(); edHex.select(); }, 60);
+  if (!isTouch()) setTimeout(() => pk.sv.focus(), 60);
 }
-function previewEdit(hex) {
+function setEditColor(hex, from) {
   editValue = hex;
-  edSwatch.style.setProperty('--swatch', hex);
+  const n = hexToHsv(hex);
+  hsv = { h: n.s === 0 || n.v === 0 ? hsv.h : n.h, s: n.s, v: n.v };
+  renderPicker({ from });
+}
+function renderPicker({ from } = {}) {
+  const hex = editValue, ink = state.colors[pairOf(editing)];
+  const { r, g, b } = hexToRgb(hex);
+  pk.head.style.setProperty('--pk', hex); pk.head.style.setProperty('--pk-ink', ink);
+  pk.hexLabel.textContent = hex;
+  pk.name.textContent = nameOf(hex);
+  const ratio = contrast(hex, ink);
+  pk.contrast.textContent = `${ratio.toFixed(1)}:1 ${ratio >= 7 ? 'AAA' : ratio >= 4.5 ? 'AA' : ratio >= 3 ? 'AA large' : 'Low'}`;
+  pk.sv.style.setProperty('--h', hsv.h.toFixed(1));
+  pk.svThumb.style.left = (hsv.s * 100) + '%'; pk.svThumb.style.top = ((1 - hsv.v) * 100) + '%';
+  pk.svThumb.style.setProperty('--c', hex);
+  pk.sv.setAttribute('aria-valuetext', `Saturation ${Math.round(hsv.s * 100)}%, brightness ${Math.round(hsv.v * 100)}%`);
+  pk.hueThumb.style.left = (hsv.h / 360 * 100) + '%';
+  pk.hueThumb.style.setProperty('--c', `hsl(${hsv.h} 100% 50%)`);
+  pk.hue.setAttribute('aria-valuenow', Math.round(hsv.h));
+  if (from !== 'hex') edHex.value = hex;
+  if (from !== 'rgb') { pk.r.value = r; pk.g.value = g; pk.b.value = b; }
   edHex.classList.remove('invalid');
-  const partner = state.colors[pairOf(editing)];
-  const ratio = contrast(hex, partner);
-  edContrast.innerHTML = `Contrast with its pair: <b>${ratio.toFixed(1)}:1</b> ${ratio >= 4.5 ? '· great' : ratio >= 3 ? '· good for large text' : '· low'}`;
+  if (from !== 'shade') renderShades(hex);
+  $$('button', pk.shades).forEach(btn => btn.classList.toggle('current', btn.dataset.hex === hex));
   paintColumn(editing, { preview: hex });
   cols[pairOf(editing)].style.setProperty('--ink', hex);
+}
+function renderShades(hex) {
+  const { h, s } = hexToHsl(hex);
+  const sat = Math.max(s, 0.08);
+  const shades = [0.94, 0.85, 0.74, 0.62, 0.5, 0.39, 0.28, 0.18, 0.1].map(l => hslToHex(h, sat, l));
+  pk.shades.innerHTML = shades.map(c => `<button type="button" data-hex="${c}" style="--c:${c}" aria-label="${c}" title="${c}"></button>`).join('');
 }
 function closeEditor(apply) {
   if (editing === null) return;
@@ -603,11 +669,41 @@ function closeEditor(apply) {
   editor.classList.remove('open'); editor.setAttribute('aria-hidden', 'true');
   if (apply && editValue && editValue !== state.colors[i]) {
     const next = state.colors.slice(); next[i] = editValue; commit(next, true); track('edit_color');
+    impact(0.6);
   } else { paintColumn(i); paintColumn(pairOf(i)); }
+  if (selected >= 0) allCols()[selected].focus({ preventScroll: true });
 }
-edNative.addEventListener('input', e => { const h = normHex(e.target.value); if (h) { edHex.value = h; previewEdit(h); } });
-edHex.addEventListener('input', e => { const h = normHex(e.target.value); if (h) { edNative.value = h.toLowerCase(); previewEdit(h); } else edHex.classList.toggle('invalid', e.target.value.replace('#', '').length >= 6); });
-edHex.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); closeEditor(true); } });
+/* Drag on the saturation/brightness square and the hue bar */
+function dragArea(el, onMove) {
+  const handle = e => { const r = el.getBoundingClientRect(); onMove(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), Math.max(0, Math.min(1, (e.clientY - r.top) / r.height))); };
+  el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('dragging'); el.focus({ preventScroll: true }); handle(e); });
+  el.addEventListener('pointermove', e => { if (el.hasPointerCapture(e.pointerId)) handle(e); });
+  const up = e => { el.classList.remove('dragging'); if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId); };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+}
+dragArea(pk.sv, (x, y) => { hsv.s = x; hsv.v = 1 - y; editValue = hsvToHex(hsv.h, hsv.s, hsv.v); renderPicker({ from: 'hsv' }); });
+dragArea(pk.hue, x => { hsv.h = Math.min(359.9, x * 360); editValue = hsvToHex(hsv.h, hsv.s, hsv.v); renderPicker({ from: 'hsv' }); });
+pk.sv.addEventListener('keydown', e => {
+  const st = e.shiftKey ? 0.1 : 0.01; let used = true;
+  if (e.key === 'ArrowLeft') hsv.s = Math.max(0, hsv.s - st); else if (e.key === 'ArrowRight') hsv.s = Math.min(1, hsv.s + st);
+  else if (e.key === 'ArrowUp') hsv.v = Math.min(1, hsv.v + st); else if (e.key === 'ArrowDown') hsv.v = Math.max(0, hsv.v - st);
+  else used = false;
+  if (used) { e.preventDefault(); editValue = hsvToHex(hsv.h, hsv.s, hsv.v); renderPicker({ from: 'hsv' }); }
+  else if (e.key === 'Enter') { e.preventDefault(); closeEditor(true); }
+});
+pk.hue.addEventListener('keydown', e => {
+  const st = e.shiftKey ? 10 : 1; let used = true;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') hsv.h = (hsv.h - st + 360) % 360; else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') hsv.h = (hsv.h + st) % 360; else used = false;
+  if (used) { e.preventDefault(); editValue = hsvToHex(hsv.h, hsv.s, hsv.v); renderPicker({ from: 'hsv' }); }
+  else if (e.key === 'Enter') { e.preventDefault(); closeEditor(true); }
+});
+edHex.addEventListener('input', e => { const raw = e.target.value.replace('#', ''); const h = normHex(raw); if (h && raw.length === 6) setEditColor(h, 'hex'); else edHex.classList.toggle('invalid', raw.length >= 6); });
+[pk.r, pk.g, pk.b].forEach(inp => inp.addEventListener('input', () => {
+  const v = [pk.r, pk.g, pk.b].map(x => Math.max(0, Math.min(255, parseInt(x.value, 10))));
+  if (v.every(n => !Number.isNaN(n))) setEditColor(rgbToHex(...v), 'rgb');
+}));
+editor.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); closeEditor(true); } });
+pk.shades.addEventListener('click', e => { const btn = e.target.closest('button'); if (btn) setEditColor(btn.dataset.hex, 'shade'); });
 editor.addEventListener('click', e => { if (e.target === editor) closeEditor(false); });
 
 /* ==========================================================================
@@ -727,20 +823,65 @@ paletteEl.addEventListener('wheel', e => {
   paletteEl.addEventListener('touchcancel', end);
 })();
 
-/* Keyboard */
+/* Keyboard: everything the wheel and mouse do, without them.
+   ← → pick a color · ↑ lock (like scrolling up) · ↓ reroll (like scrolling down)
+   Enter edit · C copy · Space new palette · Z undo · ⇧Z redo · 1–6 lock */
+let selected = -1;
+const allCols = () => cols.concat(gradientCol);
+function select(i, focus = true) {
+  selected = Math.max(0, Math.min(6, i));
+  allCols().forEach((c, k) => c.classList.toggle('selected', k === selected));
+  document.body.classList.add('kbd');
+  if (focus) allCols()[selected].focus({ preventScroll: true });
+}
+function deselect() { selected = -1; allCols().forEach(c => c.classList.remove('selected')); document.body.classList.remove('kbd'); }
+document.addEventListener('mousemove', () => { if (document.body.classList.contains('kbd')) deselect(); }, { passive: true });
+paletteEl.addEventListener('focusin', e => {
+  const col = e.target.closest('.col');
+  if (col && e.target === col && document.body.classList.contains('kbd')) select(+col.dataset.i, false);
+});
 document.addEventListener('keydown', e => {
   const tag = (e.target.tagName || '').toLowerCase();
   const typing = tag === 'input' || tag === 'textarea' || e.target.isContentEditable;
-  if (e.key === 'Escape') { if (editing !== null) closeEditor(false); else { closeMenus(); closeDrawer(); } return; }
+  if (e.key === 'Escape') {
+    if (editing !== null) closeEditor(false);
+    else if ($('#exportMenu').classList.contains('open') || document.body.classList.contains('drawer-open')) { closeMenus(); closeDrawer(); }
+    else deselect();
+    return;
+  }
   if (typing || editing !== null) return;
+  if (e.key === 'Tab') { document.body.classList.add('kbd'); return; }
+  const inPanel = e.target.closest && e.target.closest('.drawer, .menu, .toolbar');
   const mod = e.metaKey || e.ctrlKey;
+  const key = e.key.toLowerCase();
   if (e.code === 'Space' && !mod) {
-    if (tag === 'button' && e.target.closest('.drawer, .modal')) return;
+    if (tag === 'button' && inPanel) return;
     e.preventDefault(); roll(); return;
   }
-  if (e.key.toLowerCase() === 'z' && !e.altKey) { e.preventDefault(); travel(e.shiftKey ? 1 : -1); return; }
-  if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); travel(1); return; }
-  if (!mod && /^[1-6]$/.test(e.key)) { toggleLock(+e.key - 1); return; }
+  if (key === 'z' && !e.altKey) { e.preventDefault(); travel(e.shiftKey ? 1 : -1); return; }
+  if (mod && key === 'y') { e.preventDefault(); travel(1); return; }
+  if (mod || e.altKey || inPanel) return;
+  if (/^[1-6]$/.test(e.key)) { select(+e.key - 1); toggleLock(+e.key - 1); return; }
+  const prev = isCompact() ? 'arrowup' : 'arrowleft', next = isCompact() ? 'arrowdown' : 'arrowright';
+  const lockKey = isCompact() ? 'arrowleft' : 'arrowup', rerollKey = isCompact() ? 'arrowright' : 'arrowdown';
+  if (key === prev || key === next) {
+    e.preventDefault();
+    select(selected < 0 ? (key === next ? 0 : 6) : selected + (key === next ? 1 : -1));
+    return;
+  }
+  if (selected < 0) {
+    if ([lockKey, rerollKey, 'enter', 'c', 'l', 'r'].includes(key)) { e.preventDefault(); select(0); }
+    return;
+  }
+  const i = selected;
+  if (i === 6) {
+    if (key === 'enter' || key === 'c') { e.preventDefault(); gradientCol.click(); }
+    return;
+  }
+  if (key === lockKey || key === 'l') { e.preventDefault(); toggleLock(i); }
+  else if (key === rerollKey || key === 'r') { e.preventDefault(); rerollOne(i); }
+  else if (key === 'enter' || key === 'e') { e.preventDefault(); openEditor(i); }
+  else if (key === 'c') { e.preventDefault(); copyColor(i); }
 });
 
 /* Fonts: hover to preview, click to apply */
@@ -778,7 +919,7 @@ async function boot() {
   pushHistory();
   paintAll(false);
   persist();
-  await playIn(all, 0.45);
+  await playIn(all, { step: 0.09, jitter: 0.04, base: 0.05 });
   ready = true;
   document.body.classList.add('ready');
   showHint();
