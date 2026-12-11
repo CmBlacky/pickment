@@ -167,17 +167,20 @@ function buildPalette() {
     col.setAttribute('role', 'group');
     col.tabIndex = 0;
     col.innerHTML = `
-      <button class="col-info" type="button"><span class="hex"></span><span class="meta rgb"></span><span class="meta cmyk"></span><span class="copied-label">Copied!</span></button>
+      <span class="swipe-cue left" aria-hidden="true">${ICONS.lock}</span>
+      <span class="swipe-cue right" aria-hidden="true">${ICONS.reroll}</span>
+      <div class="face">
+        <button class="col-info" type="button"><span class="hex"></span><span class="meta rgb"></span><span class="meta cmyk"></span><span class="copied-label">Copied!</span></button>
+        <div class="col-name"></div>
+      </div>
       <div class="col-actions">
         <button type="button" data-act="lock" data-tip="Lock · ${i + 1}"></button>
         <button type="button" data-act="reroll" data-tip="New color" aria-label="New color">${ICONS.reroll}</button>
         <button type="button" data-act="copy" data-tip="Copy HEX" aria-label="Copy HEX">${ICONS.copy}</button>
         <button type="button" data-act="edit" data-tip="Edit" aria-label="Edit color">${ICONS.edit}</button>
       </div>
-      <div class="col-name"></div>
-      <div class="lock-badge" aria-hidden="true">${ICONS.lock}</div>
-      <span class="swipe-cue left" aria-hidden="true">${ICONS.lock}</span>
-      <span class="swipe-cue right" aria-hidden="true">${ICONS.reroll}</span>`;
+      <div class="lock-badge" aria-hidden="true">${ICONS.lock}</div>`;
+    col._face = col.querySelector('.face');
     paletteEl.appendChild(col);
     cols.push(col);
   }
@@ -187,18 +190,14 @@ function buildPalette() {
   gradientCol.tabIndex = 0;
   gradientCol.dataset.i = 6;
   gradientCol.setAttribute('aria-label', 'Gradient of the palette. Click to copy its CSS');
-  gradientCol.innerHTML = `<button class="col-info" type="button" aria-label="Copy gradient CSS"><span class="hex">GRADIENT</span><span class="meta">${isTouch() ? 'Tap' : 'Click'} to copy CSS</span><span class="copied-label">CSS copied!</span></button><div class="col-name">Gradient</div>`;
+  gradientCol.innerHTML = `<div class="face"><button class="col-info" type="button" aria-label="Copy gradient CSS"><span class="hex">GRADIENT</span><span class="meta">${isTouch() ? 'Tap' : 'Click'} to copy CSS</span><span class="copied-label">CSS copied!</span></button><div class="col-name">Gradient</div></div>`;
+  gradientCol._face = gradientCol.querySelector('.face');
   paletteEl.appendChild(gradientCol);
 }
 
 function setName(el, hex, animate) {
-  const nameEl = el.querySelector('.col-name');
-  const n = nameOf(hex);
-  if (nameEl.textContent === n) return;
-  if (animate && nameEl.textContent) {
-    nameEl.classList.add('swap');
-    setTimeout(() => { nameEl.textContent = n; nameEl.classList.remove('swap'); }, 200);
-  } else nameEl.textContent = n;
+  const nameEl = el._face.querySelector('.col-name');
+  nameEl.textContent = nameOf(hex);
 }
 
 /* Names keep one fixed, big size: long names wrap onto a second line instead of shrinking. */
@@ -213,10 +212,11 @@ function paintColumn(i, opts = {}) {
   col.style.setProperty('--ink', ink);
   if (opts.preview) return;
   const { r, g, b } = hexToRgb(hex); const k = rgbToCmyk(r, g, b);
-  col.querySelector('.hex').textContent = hex;
-  col.querySelector('.rgb').textContent = `RGB ${r} ${g} ${b}`;
-  col.querySelector('.cmyk').textContent = `C${k.c} M${k.m} Y${k.y} K${k.k}`;
-  col.querySelector('.col-info').setAttribute('aria-label', `Copy ${hex}`);
+  const f = col._face;
+  f.querySelector('.hex').textContent = hex;
+  f.querySelector('.rgb').textContent = `RGB ${r} ${g} ${b}`;
+  f.querySelector('.cmyk').textContent = `C${k.c} M${k.m} Y${k.y} K${k.k}`;
+  f.querySelector('.col-info').setAttribute('aria-label', `Copy ${hex}`);
   setName(col, hex, opts.animateName);
   paintLock(i);
 }
@@ -234,7 +234,7 @@ function paintLock(i) {
 function gradientStops() { return sortByHue(state.colors); }
 function gradientCss(dir) { return `linear-gradient(${dir}, ${gradientStops().join(', ')})`; }
 function paintGradient() {
-  gradientCol.style.background = gradientCss(isCompact() ? 'to right' : 'to bottom');
+  gradientCol._face.style.background = gradientCss(isCompact() ? 'to right' : 'to bottom');
   const ink = opposite(average(gradientStops()));
   gradientCol.style.setProperty('--ink', ink);
   gradientCol.style.setProperty('--bg', average(gradientStops()));
@@ -275,42 +275,45 @@ function updateFavicon() {
    Animations
    ========================================================================== */
 const animated = () => !mqReduced.matches;
-const randRot = () => ((Math.random() * 2 - 1) * 1.6).toFixed(2) + 'deg';
-function playOut(els) {
-  if (!animated()) return Promise.resolve();
-  els.forEach((el, k) => {
-    el._anim = null;
-    el.style.setProperty('--rot', randRot());
-    el.style.animationDelay = (k * 0.015) + 's';
-    el.classList.remove('in'); void el.offsetWidth; el.classList.add('out');
-  });
-  return wait(270 + els.length * 15);
+const REEL_MS = 620;
+/* Freeze what a column shows right now into a copy that can slide away */
+function snapshot(col) {
+  const f = col._face, old = f.cloneNode(true);
+  old.classList.remove('enter', 'enter-rev'); old.classList.add('old');
+  old.style.animationDelay = '';
+  const cs = getComputedStyle(col);
+  old.style.setProperty('--bg', cs.getPropertyValue('--bg'));
+  old.style.setProperty('--ink', cs.getPropertyValue('--ink'));
+  if (col === gradientCol) old.style.background = f.style.background;
+  old.setAttribute('aria-hidden', 'true');
+  col.insertBefore(old, f);
+  return old;
 }
-/* Impact: the whole palette jolts a little each time a column lands */
-function impact(strength) {
-  paletteEl.style.setProperty('--sy', (isCompact() ? 0 : 3 + strength * 5).toFixed(1) + 'px');
-  paletteEl.style.setProperty('--sx', ((Math.random() * 2 - 1) * (isCompact() ? 4 : 1.5)).toFixed(1) + 'px');
-  paletteEl.classList.remove('thud'); void paletteEl.offsetWidth; paletteEl.classList.add('thud');
-  if (isTouch() && 'vibrate' in navigator && navigator.userActivation?.hasBeenActive) { try { navigator.vibrate(6 + Math.round(strength * 10)); } catch (e) {} }
-}
-function playIn(els, opts = {}) {
-  if (!animated()) { els.forEach(el => el.classList.remove('out', 'in', 'pre')); return Promise.resolve(); }
-  const step = opts.step ?? 0.06, jitter = opts.jitter ?? 0.04, base = opts.base ?? 0;
-  let last = 0; const token = Symbol();
-  const order = els.slice().sort((x, y) => cols.concat(gradientCol).indexOf(x) - cols.concat(gradientCol).indexOf(y));
-  order.forEach((el, k) => {
-    const d = els.length > 1 ? base + k * step + Math.random() * jitter : 0;
-    last = Math.max(last, d);
-    el.style.animationDelay = '';
-    el.style.setProperty('--d', d.toFixed(3) + 's');
-    el.style.setProperty('--rot', randRot());
-    el._anim = token;
-    el.classList.remove('out'); void el.offsetWidth; el.classList.add('in'); el.classList.remove('pre');
-    setTimeout(() => el._anim === token && impact(els.length > 1 ? 0.35 + 0.65 * (k + 1) / order.length : 0.7), (d + 0.38) * 1000);
+/* Reel: the new color slides in as one solid block and pushes the old one out.
+   dir 1 = from the top (roll), -1 = from the bottom (undo). */
+async function reel(moving, change, opts = {}) {
+  if (!animated() || !moving.length) { change(); return; }
+  const dir = opts.dir || 1, step = opts.step ?? 0.055;
+  const order = allCols().filter(c => moving.includes(c));
+  const olds = order.map(snapshot);
+  change();
+  order.forEach((col, k) => {
+    const d = (k * step).toFixed(3) + 's';
+    const f = col._face, o = olds[k];
+    f.style.animationDelay = d; o.style.animationDelay = d;
+    f.classList.remove('enter', 'enter-rev'); void f.offsetWidth;
+    f.classList.add(dir > 0 ? 'enter' : 'enter-rev'); o.classList.add(dir > 0 ? 'leave' : 'leave-rev');
   });
-  const done = wait((last + 1.05) * 1000).then(() => els.forEach(el => { if (el._anim === token) el.classList.remove('in'); }));
-  /* Controls unlock as soon as the last column has landed, not when every flourish ends */
-  return opts.full ? done : wait((last + 0.45) * 1000);
+  await wait(REEL_MS + (order.length - 1) * step * 1000 + 30);
+  order.forEach((col, k) => { olds[k].remove(); col._face.classList.remove('enter', 'enter-rev'); col._face.style.animationDelay = ''; });
+}
+/* First paint: faces slide in from the top one after another */
+async function intro() {
+  const all = allCols();
+  if (!animated()) { all.forEach(c => c.classList.remove('pre')); return; }
+  all.forEach((col, k) => { col._face.style.animationDelay = (0.08 + k * 0.07).toFixed(2) + 's'; col.classList.remove('pre'); col._face.classList.add('enter'); });
+  await wait(REEL_MS + 80 + 6 * 70 + 30);
+  all.forEach(col => { col._face.classList.remove('enter'); col._face.style.animationDelay = ''; });
 }
 
 /* ==========================================================================
@@ -339,14 +342,16 @@ function commit(colors, animateNames) {
   paintAll(animateNames);
   persist();
 }
-function travel(step) {
+async function travel(step) {
   const target = historyIndex + step;
   if (rolling || busyCols.size || target < 0 || target >= historyStack.length) return;
+  const nextColors = historyStack[target];
+  const moving = cols.filter((_, i) => nextColors[i] !== state.colors[i]).concat(gradientCol);
+  rolling = true;
   historyIndex = target;
-  state.colors = historyStack[historyIndex].slice();
-  paintAll(true);
-  persist();
   updateHistoryButtons();
+  await reel(moving, () => { state.colors = nextColors.slice(); paintAll(false); persist(); }, { dir: step < 0 ? -1 : 1, step: 0.04 });
+  rolling = false;
   track(step < 0 ? 'undo' : 'redo');
 }
 
@@ -386,9 +391,7 @@ async function roll() {
   rolling = true; setRollBusy(true); dismissHint();
   const next = generatePalette(state.colors, state.locked);
   const moving = cols.filter((_, i) => !state.locked[i]).concat(gradientCol);
-  await Promise.all([playOut(moving), warmNames(next, 650)]);
-  commit(next);
-  await playIn(moving);
+  await reel(moving, () => commit(next));
   rolling = false; setRollBusy(false);
   track('roll');
 }
@@ -399,9 +402,7 @@ async function rerollOne(i) {
   if (state.locked[i]) { nope(cols[i]); return; }
   busyCols.add(i); dismissHint();
   const next = state.colors.slice(); next[i] = pickContrasting(i, state.colors);
-  await Promise.all([playOut([cols[i]]), warmNames([next[i]], 500)]);
-  commit(next);
-  await playIn([cols[i]]);
+  await reel([cols[i], gradientCol], () => commit(next), { step: 0 });
   busyCols.delete(i);
   haptic('reroll');
   track('reroll_color');
@@ -433,7 +434,7 @@ async function copyText(text) {
 async function copyColor(i, infoEl) {
   const hex = state.colors[i];
   if (await copyText(hex)) {
-    flashCopied(infoEl || cols[i].querySelector('.col-info'));
+    flashCopied(infoEl || cols[i]._face.querySelector('.col-info'));
     toast(`${hex} copied`, { color: hex });
     track('copy_hex');
   }
@@ -581,9 +582,7 @@ function importPalette(file) {
       if (vals.length < 6) throw new Error('bad');
       closeDrawer();
       const moving = cols.concat(gradientCol);
-      await Promise.all([playOut(moving), warmNames(vals.slice(0, 6))]);
-      commit(vals.slice(0, 6));
-      await playIn(moving);
+      await reel(moving, () => commit(vals.slice(0, 6)));
       toast('Palette imported');
       track('import');
     } catch (err) { toast('This file is not a Pickment palette', { icon: 'alert', duration: 2600 }); }
@@ -668,8 +667,7 @@ function closeEditor(apply) {
   const i = editing; editing = null;
   editor.classList.remove('open'); editor.setAttribute('aria-hidden', 'true');
   if (apply && editValue && editValue !== state.colors[i]) {
-    const next = state.colors.slice(); next[i] = editValue; commit(next, true); track('edit_color');
-    impact(0.6);
+    const next = state.colors.slice(); next[i] = editValue; commit(next); track('edit_color');
   } else { paintColumn(i); paintColumn(pairOf(i)); }
   if (selected >= 0) allCols()[selected].focus({ preventScroll: true });
 }
@@ -760,7 +758,7 @@ document.addEventListener('click', e => {
   if (Date.now() < suppressClickUntil) return;
   if (document.body.classList.contains('drawer-open') && !isCompact()) { closeDrawer(); return; }
   if (col === gradientCol) {
-    copyText(gradientCss('90deg')).then(ok => { if (ok) { flashCopied(gradientCol.querySelector('.col-info')); toast('Gradient CSS copied'); track('copy_gradient'); } });
+    copyText(gradientCss('90deg')).then(ok => { if (ok) { flashCopied(gradientCol._face.querySelector('.col-info')); toast('Gradient CSS copied'); track('copy_gradient'); } });
     return;
   }
   const i = +col.dataset.i;
@@ -804,7 +802,7 @@ paletteEl.addEventListener('wheel', e => {
     dx = mx;
     const resist = Math.sign(dx) * Math.min(Math.abs(dx), 140 + (Math.abs(dx) - 140) * 0.2);
     col.classList.add('dragging');
-    col.style.transform = `translateX(${Math.abs(dx) > 140 ? resist : dx}px)`;
+    col._face.style.transform = `translateX(${Math.abs(dx) > 140 ? resist : dx}px)`;
     col.classList.toggle('cue-left', dx < -TH);
     col.classList.toggle('cue-right', dx > TH);
   }, { passive: false });
@@ -813,8 +811,8 @@ paletteEl.addEventListener('wheel', e => {
     const c = col, i = +c.dataset.i, d = dx; col = null;
     if (horizontal) suppressClickUntil = Date.now() + 350;
     c.classList.remove('dragging', 'cue-left', 'cue-right');
-    c.style.transition = 'transform .35s cubic-bezier(.2,.8,.2,1)'; c.style.transform = '';
-    setTimeout(() => { c.style.transition = ''; }, 360);
+    c._face.style.transition = 'transform .35s cubic-bezier(.2,.8,.2,1)'; c._face.style.transform = '';
+    setTimeout(() => { c._face.style.transition = ''; }, 360);
     if (!horizontal) return;
     if (d < -TH) toggleLock(i);
     else if (d > TH) setTimeout(() => rerollOne(i), 120);
@@ -919,9 +917,14 @@ async function boot() {
   pushHistory();
   paintAll(false);
   persist();
-  await playIn(all, { step: 0.09, jitter: 0.04, base: 0.05 });
+  await intro();
   ready = true;
   document.body.classList.add('ready');
   showHint();
 }
-boot();
+boot().catch(err => {
+  /* Never leave a black screen: show the palette without the intro animation */
+  console.error('Pickment boot failed', err);
+  try { allCols().forEach(c => { c.classList.remove('pre'); c._face.classList.remove('enter'); }); paintAll(false); } catch (e) {}
+  ready = true; document.body.classList.add('ready');
+});

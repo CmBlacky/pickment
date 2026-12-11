@@ -74,13 +74,19 @@ body.drawer-open #palette{right:var(--drawer-w)}
 
 .col{
   --ink:#fff;
-  position:relative;flex:1 1 0;min-width:0;
-  background:var(--bg);
+  position:relative;flex:1 1 0;min-width:0;overflow:hidden;
+  background:#0d0d0e;
   color:var(--ink);
   cursor:pointer;
-  transition:flex-grow .45s var(--ease),color .5s ease,background-color .5s ease;
-  will-change:transform;
+  transition:flex-grow .45s var(--ease);
 }
+/* Everything a color shows (fill, codes, name) moves as one solid block */
+.face{
+  position:absolute;inset:0;z-index:1;
+  background:var(--bg);color:var(--ink);
+  transition:color .5s ease,background-color .5s ease;
+}
+.face.old{z-index:0;pointer-events:none;transition:none}
 .col.is-gradient{cursor:copy}
 @media (hover:hover){
   .col:not(.is-gradient):hover{flex-grow:1.18}
@@ -98,8 +104,8 @@ body.drawer-open #palette{right:var(--drawer-w)}
 .col-info .meta{font-size:11px;font-weight:500;opacity:.78;letter-spacing:.2px}
 .col-info:hover{background:color-mix(in srgb,var(--ink) 12%,transparent)}
 .col-info:active{transform:translateX(-50%) scale(.96)}
-.col.is-gradient .col-info{background:rgba(255,255,255,.78);color:#111;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.dark-mode .col.is-gradient .col-info{background:rgba(20,20,22,.7);color:#fff}
+.is-gradient .col-info{background:rgba(255,255,255,.78);color:#111;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.dark-mode .is-gradient .col-info{background:rgba(20,20,22,.7);color:#fff}
 .col-info .copied-label{display:none;font-size:15px;font-weight:700}
 .col-info.copied .hex,.col-info.copied .meta{display:none}
 .col-info.copied .copied-label{display:block;animation:pop .35s var(--ease)}
@@ -112,13 +118,11 @@ body.drawer-open #palette{right:var(--drawer-w)}
   text-transform:uppercase;white-space:normal;overflow-wrap:break-word;
   max-height:calc(100% - 230px);
   pointer-events:none;user-select:none;
-  transition:opacity .25s ease;
 }
-.col-name.swap{opacity:0}
 
 /* Per-color quick actions (desktop hover) */
 .col-actions{
-  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.92);
+  position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%) scale(.92);
   display:flex;flex-direction:column;gap:6px;
   opacity:0;pointer-events:none;
   transition:opacity .2s ease,transform .25s var(--ease);
@@ -127,13 +131,13 @@ body.drawer-open #palette{right:var(--drawer-w)}
 .col-actions button{
   width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
   color:var(--ink);
-  background:color-mix(in srgb,var(--bg) 70%,transparent);
-  border:1.5px solid color-mix(in srgb,var(--ink) 35%,transparent);
-  backdrop-filter:blur(6px);
+  background:var(--bg);
+  border:1.5px solid color-mix(in srgb,var(--ink) 45%,var(--bg));
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--bg) 85%,transparent),0 6px 18px rgba(0,0,0,.22);
   transition:background .15s ease,transform .15s ease,border-color .15s ease;
   position:relative;
 }
-.col-actions button:hover{background:color-mix(in srgb,var(--ink) 16%,var(--bg));border-color:var(--ink);transform:scale(1.06)}
+.col-actions button:hover{background:color-mix(in srgb,var(--ink) 14%,var(--bg));border-color:var(--ink);transform:scale(1.06)}
 .col-actions button:active{transform:scale(.94)}
 .col-actions svg{width:20px;height:20px}
 .col-actions button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -148,61 +152,32 @@ body.drawer-open #palette{right:var(--drawer-w)}
 
 /* Lock badge */
 .lock-badge{
-  position:absolute;top:20px;right:14px;width:30px;height:30px;border-radius:50%;
+  position:absolute;z-index:2;top:20px;right:14px;width:30px;height:30px;border-radius:50%;
   display:grid;place-items:center;background:var(--ink);color:var(--bg);
   transform:scale(0);transition:transform .3s cubic-bezier(.34,1.56,.64,1);
 }
 .lock-badge svg{width:15px;height:15px;stroke-width:2.4}
 .col.locked .lock-badge{transform:scale(1)}
 
-/* Animations: heavy drop, squash on impact, names land a beat later */
-@keyframes dropIn{
-  0%{transform:translateY(-112%) rotate(var(--rot,1deg)) scaleY(1.04)}
-  58%{transform:translateY(0) rotate(0) scaleY(1.02);animation-timing-function:cubic-bezier(.2,.6,.4,1)}
-  66%{transform:translateY(1.2%) scaleY(.965) scaleX(1.01)}
-  78%{transform:translateY(-1.4%) scaleY(1.01)}
-  90%{transform:translateY(.4%) scaleY(.995)}
-  100%{transform:translateY(0) scaleY(1)}
-}
-@keyframes dropOut{
-  0%{transform:translateY(0) rotate(0)}
-  18%{transform:translateY(-2.5%) rotate(0)}
-  100%{transform:translateY(112%) rotate(var(--rot,1deg))}
-}
-@keyframes dropInX{
-  0%{transform:translateX(-112%) skewX(-4deg)}
-  58%{transform:translateX(0) skewX(0)}
-  68%{transform:translateX(2.5%) scaleX(.985)}
-  80%{transform:translateX(-1.2%)}
-  100%{transform:translateX(0)}
-}
-@keyframes dropOutX{0%{transform:translateX(0)}18%{transform:translateX(-3%)}100%{transform:translateX(112%) skewX(4deg)}}
-@keyframes nameIn{0%{translate:0 -70px;opacity:0}45%{opacity:1}70%{translate:0 12px}85%{translate:0 -4px}100%{translate:0 0}}
-@keyframes infoIn{0%{opacity:0;translate:0 -10px}100%{opacity:1;translate:0 0}}
-@keyframes thud{0%,100%{transform:translate(0,0)}25%{transform:translate(var(--sx,1px),var(--sy,6px))}50%{transform:translate(calc(var(--sx,1px) * -1),calc(var(--sy,6px) * -.4))}75%{transform:translate(0,calc(var(--sy,6px) * .15))}}
+/* Animations: a slot-machine reel. The new color slides in as one block and pushes the old one out. */
+@keyframes faceIn{from{transform:translateY(-100%)}to{transform:translateY(0)}}
+@keyframes faceOut{from{transform:translateY(0);filter:brightness(1)}to{transform:translateY(100%);filter:brightness(.7)}}
+@keyframes faceInRev{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes faceOutRev{from{transform:translateY(0);filter:brightness(1)}to{transform:translateY(-100%);filter:brightness(.7)}}
 @keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
 @keyframes nudge{0%,100%{transform:translateX(0)}30%{transform:translateX(-6px)}60%{transform:translateX(5px)}}
-@keyframes dust{0%{opacity:.55;transform:scaleX(.3)}100%{opacity:0;transform:scaleX(1.25) translateY(-6px)}}
-
-.col.pre{transform:translateY(-112%)}
-.col.out{animation:dropOut .27s cubic-bezier(.55,0,1,.45) forwards}
-.col.in{animation:dropIn .66s linear both;animation-delay:var(--d,0s);animation-timing-function:cubic-bezier(.55,0,1,.45)}
-.col.in .col-name{animation:nameIn .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0s) + .3s)}
-.col.in .col-info{animation:infoIn .4s ease both;animation-delay:calc(var(--d,0s) + .42s)}
-.col.in::after{
-  content:"";position:absolute;left:-6%;right:-6%;bottom:0;height:22px;pointer-events:none;
-  background:radial-gradient(50% 100% at 50% 100%,color-mix(in srgb,var(--ink) 55%,transparent),transparent 70%);
-  opacity:0;transform-origin:bottom center;animation:dust .55s ease-out both;animation-delay:calc(var(--d,0s) + .37s)
-}
-#palette.thud{animation:thud .3s cubic-bezier(.3,.7,.4,1)}
+.col.pre .face{transform:translateY(-100%)}
+.face.enter{animation:faceIn .62s cubic-bezier(.76,0,.24,1) both}
+.face.leave{animation:faceOut .62s cubic-bezier(.76,0,.24,1) both}
+.face.enter-rev{animation:faceInRev .62s cubic-bezier(.76,0,.24,1) both}
+.face.leave-rev{animation:faceOutRev .62s cubic-bezier(.76,0,.24,1) both}
 .col.nope{animation:nudge .3s ease}
 
-/* Keyboard selection */
+/* Keyboard selection: a small marker at the top, the column widens like on hover */
 .col:focus-visible{outline:none}
-body.kbd .col.selected::before{
-  content:"";position:absolute;inset:10px;border-radius:14px;pointer-events:none;
-  border:2.5px solid var(--ink);box-shadow:0 0 0 4px color-mix(in srgb,var(--bg) 60%,transparent);
-  animation:pop .25s var(--ease)
+body.kbd .col.selected::after{
+  content:"";position:absolute;z-index:4;top:0;left:50%;width:36px;height:5px;margin-left:-18px;
+  border-radius:0 0 4px 4px;background:var(--ink);animation:pop .25s var(--ease)
 }
 body.kbd .col.selected .col-actions{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
 @media (hover:hover){body.kbd .col.selected:not(.is-gradient){flex-grow:1.18}}
@@ -445,11 +420,13 @@ body.drawer-open .drawer{transform:none;visibility:visible;transition:transform 
   :root{--bar-h:calc(76px + env(safe-area-inset-bottom))}
   #palette{flex-direction:column;bottom:var(--bar-h)}
   body.drawer-open #palette{right:0}
-  .col{
-    touch-action:pan-y;transition:color .5s ease,background-color .5s ease;
-    display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:10px 58px 10px 18px;min-height:auto
+  .col{touch-action:pan-y;display:flex;min-height:min-content}
+  .face{
+    position:relative;inset:auto;flex:1;
+    display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:10px 58px 10px 18px
   }
-  .col.dragging{transition:none}
+  .face.old{position:absolute;inset:0}
+  .col.dragging .face{transition:none}
   .col-info{
     position:relative;top:auto;left:auto;transform:none;align-self:flex-start;
     flex-direction:row;align-items:baseline;gap:8px;padding:4px 6px;margin-left:-6px
@@ -465,17 +442,17 @@ body.drawer-open .drawer{transform:none;visibility:visible;transition:transform 
   }
   .col-actions{display:none}
   .lock-badge{top:50%;right:16px;margin-top:-15px}
-  .col.pre{transform:translateX(-112%)}
-  .col.out{animation-name:dropOutX}
-  .col.in{animation-name:dropInX}
-  .col.in::after{display:none}
-  @keyframes nameIn{0%{translate:-40px 0;opacity:0}60%{translate:8px 0;opacity:1}100%{translate:0 0}}
+  .col.pre .face{transform:translateX(-100%)}
+  @keyframes faceIn{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+  @keyframes faceOut{from{transform:translateX(0);filter:brightness(1)}to{transform:translateX(100%);filter:brightness(.7)}}
+  @keyframes faceInRev{from{transform:translateX(100%)}to{transform:translateX(0)}}
+  @keyframes faceOutRev{from{transform:translateX(0);filter:brightness(1)}to{transform:translateX(-100%);filter:brightness(.7)}}
 
   /* swipe feedback */
-  .swipe-cue{display:grid;position:absolute;top:50%;width:34px;height:34px;margin-top:-17px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);opacity:0;transform:scale(.6);transition:opacity .15s,transform .2s var(--ease)}
+  .swipe-cue{display:grid;position:absolute;top:50%;width:34px;height:34px;margin-top:-17px;border-radius:50%;display:grid;place-items:center;background:var(--bg);color:var(--ink);opacity:0;transform:scale(.6);transition:opacity .15s,transform .2s var(--ease)}
   .swipe-cue svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-  .swipe-cue.left{right:-48px}
-  .swipe-cue.right{left:-48px}
+  .swipe-cue.left{right:22px}
+  .swipe-cue.right{left:22px}
   .col.cue-left .swipe-cue.left,.col.cue-right .swipe-cue.right{opacity:1;transform:scale(1)}
 
   .toolbar{
@@ -511,6 +488,9 @@ body.drawer-open .drawer{transform:none;visibility:visible;transition:transform 
   .hint{bottom:calc(var(--bar-h) + 12px)}
   .toasts{top:calc(12px + env(safe-area-inset-top))}
 }
+
+.boot-fail{position:fixed;inset:0;z-index:100;display:grid;place-content:center;gap:14px;text-align:center;color:#fff;font-size:15px}
+.boot-fail button{justify-self:center;height:42px;padding:0 18px;border-radius:12px;background:#fff;color:#111;font-weight:700}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
